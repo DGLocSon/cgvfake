@@ -863,3 +863,5 @@ INSERT INTO watch_history (user_id, movie_id, watched_at) VALUES
 (8, 50, '2025-04-25 19:00:00'),
 (9, 55, '2025-04-26 12:00:00'),
 (10, 56, '2025-04-27 16:00:00');
+
+ALTER TABLE movies ADD COLUMN deleted_at TIMESTAMP NULL DEFAULT NULL;
