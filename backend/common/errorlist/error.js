@@ -69,7 +69,23 @@ const ErrorList = {
         status: 500,
         code: 'DATABASE_ERROR',
         message: 'Lỗi truy vấn cơ sở dữ liệu.'
-    }
+    },
+    SEAT_NOT_FOUND: {
+        status: 404,
+        code: 'SEAT_NOT_FOUND',
+        message: 'Không tìm thấy ghế này.'
+    },
+    ROOM_ALREADY_EXISTS: {
+        status: 409,
+        code: 'ROOM_ALREADY_EXISTS',
+        message: 'Phòng chiếu đã tồn tại.'
+    },
+
+    SEAT_ALREADY_EXISTS: {
+        status: 409,
+        code: 'SEAT_ALREADY_EXISTS',
+        message: 'Ghế đã tồn tại trong phòng này.'
+    },
 };
 
 class AppError extends Error {
