@@ -1,9 +1,7 @@
-const express = require("express");
-
+const express = require('express');
 const router = express.Router();
+const seatController = require('../controllers/seat.controller.js');
 
-const seatController = require("../controllers/seat.controller");
-
-router.get("/room/:roomId", seatController.getSeatsByRoom);
+router.get('/showtime/:showtimeId', seatController.getSeatMap);
 
 module.exports = router;
