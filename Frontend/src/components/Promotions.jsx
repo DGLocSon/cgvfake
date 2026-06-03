@@ -1,87 +1,57 @@
-import React, { useState } from 'react';
-import { Gift, ArrowRight, X, Copy, Check } from 'lucide-react';
-import { promotions } from '../data/mockData';
+import { Gift, Percent, Zap } from 'lucide-react';
 
 export default function Promotions() {
-  const [selectedPromo, setSelectedPromo] = useState(null);
-  const [isCopied, setIsCopied] = useState(false);
-
-  const handleCopyCode = (code) => {
-    navigator.clipboard.writeText(code);
-    setIsCopied(true);
-    setTimeout(() => setIsCopied(false), 2000);
-  };
+  const promotions = [
+    {
+      id: 1,
+      title: 'Mua 1 Tặng 1',
+      description: 'Mua vé thứ Hai, thứ Ba được tặng 50%',
+      icon: Gift,
+      color: 'from-pink-600 to-red-600',
+    },
+    {
+      id: 2,
+      title: 'Giảm 30%',
+      description: 'Khách hàng thành viên được giảm 30%',
+      icon: Percent,
+      color: 'from-blue-600 to-purple-600',
+    },
+    {
+      id: 3,
+      title: 'Ưu Đãi Hàng Tuần',
+      description: 'Giảm giá vé mỗi tuần, lên tới 40%',
+      icon: Zap,
+      color: 'from-yellow-600 to-orange-600',
+    },
+  ];
 
   return (
-    <section className="promotions-section" id="khuyen-mai">
-      <div className="section-container">
-        <div className="section-header-title">
-          <Gift size={24} className="icon-red" />
-          <h2>TIN MỚI & ƯU ĐÃI</h2>
-        </div>
-        
-        <div className="promotions-grid">
-          {promotions.map((promo) => (
-            <div 
-              key={promo.id} 
-              className="promo-card"
-              onClick={() => setSelectedPromo(promo)}
-            >
-              <div className="promo-img-wrapper">
-                <img src={promo.image} alt={promo.title} className="promo-img" />
-                <div className="promo-overlay">
-                  <span className="promo-btn">Chi Tiết <ArrowRight size={14} /></span>
+    <section className="bg-gradient-to-r from-gray-800 to-gray-900 py-12">
+      <div className="container mx-auto px-4">
+        <h2 className="text-3xl font-bold text-white text-center mb-12">
+          Khuyến Mãi & Ưu Đãi
+        </h2>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {promotions.map((promo) => {
+            const Icon = promo.icon;
+            return (
+              <div
+                key={promo.id}
+                className={`bg-gradient-to-br ${promo.color} rounded-lg p-6 text-white hover:shadow-2xl transition transform hover:scale-105`}
+              >
+                <div className="flex items-center gap-4 mb-4">
+                  <div className="w-16 h-16 bg-white bg-opacity-20 rounded-lg flex items-center justify-center">
+                    <Icon size={32} />
+                  </div>
+                  <h3 className="text-xl font-bold">{promo.title}</h3>
                 </div>
+                <p className="text-white text-sm opacity-90">{promo.description}</p>
               </div>
-              <div className="promo-info">
-                <h3 className="promo-title">{promo.title}</h3>
-                <p className="promo-desc">{promo.desc.slice(0, 70)}...</p>
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
-
-      {/* Promo Detail Modal */}
-      {selectedPromo && (
-        <div className="modal-overlay" onClick={() => setSelectedPromo(null)}>
-          <div className="modal-container promo-modal-container" onClick={(e) => e.stopPropagation()}>
-            <button className="modal-close-btn" onClick={() => setSelectedPromo(null)}>
-              <X size={24} />
-            </button>
-            <div className="promo-modal-image">
-              <img src={selectedPromo.image} alt={selectedPromo.title} />
-            </div>
-            <div className="promo-modal-details">
-              <h3>{selectedPromo.title}</h3>
-              <p className="promo-modal-description">{selectedPromo.desc}</p>
-              
-              <div className="promo-coupon-box">
-                <span className="coupon-label">MÃ KHUYẾN MÃI:</span>
-                <div className="coupon-code-wrap">
-                  <span className="coupon-code">{selectedPromo.code}</span>
-                  <button 
-                    className="copy-coupon-btn"
-                    onClick={() => handleCopyCode(selectedPromo.code)}
-                  >
-                    {isCopied ? <Check size={16} className="text-success" /> : <Copy size={16} />}
-                    <span>{isCopied ? 'Đã sao chép' : 'Sao chép mã'}</span>
-                  </button>
-                </div>
-              </div>
-
-              <div className="promo-terms">
-                <h5>Điều kiện áp dụng:</h5>
-                <ul>
-                  <li>Chỉ áp dụng khi đặt vé trực tuyến thông qua ứng dụng hoặc website CGV.</li>
-                  <li>Không áp dụng đồng thời với các chương trình khuyến mãi khác.</li>
-                  <li>Mỗi thành viên chỉ được sử dụng mã tối đa 1 lần/tuần.</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
     </section>
   );
 }

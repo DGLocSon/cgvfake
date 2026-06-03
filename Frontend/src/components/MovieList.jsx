@@ -1,131 +1,98 @@
-import React, { useState } from 'react';
-import { Star, Play, Calendar, Eye } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Play, DollarSign } from 'lucide-react';
 
-export default function MovieList({ movies, onWatchTrailer, onBookTicket }) {
-  const [activeTab, setActiveTab] = useState('showing'); // 'showing' | 'upcoming'
-
-  const showingMovies = movies.filter(m => m.isNowShowing);
-  const upcomingMovies = movies.filter(m => !m.isNowShowing);
-
-  const currentMovies = activeTab === 'showing' ? showingMovies : upcomingMovies;
-
-  const getRatingBadgeClass = (rating) => {
-    switch (rating.toUpperCase()) {
-      case 'P': return 'badge-p';
-      case 'C13': return 'badge-c13';
-      case 'C16': return 'badge-c16';
-      case 'C18': return 'badge-c18';
-      default: return 'badge-general';
-    }
-  };
-
+export default function MovieList({ movies }) {
   return (
-    <section className="movie-list-section" id="phim">
-      <div className="section-container">
-        {/* Tab triggers */}
-        <div className="section-tabs-header">
-          <button 
-            className={`tab-trigger-btn ${activeTab === 'showing' ? 'active' : ''}`}
-            onClick={() => setActiveTab('showing')}
-          >
-            PHIM ĐANG CHIẾU
-          </button>
-          <button 
-            className={`tab-trigger-btn ${activeTab === 'upcoming' ? 'active' : ''}`}
-            onClick={() => setActiveTab('upcoming')}
-          >
-            PHIM SẮP CHIẾU
-          </button>
-        </div>
+    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+      {movies.map((movie) => (
+        <Link
+          key={movie.id}
+          to={`/movie/${movie.id}`}
+          className="group bg-gray-800 rounded-lg overflow-hidden hover:transform hover:scale-105 transition duration-300 shadow-lg"
+        >
+          {/* Movie Poster */}
+          <div className="relative overflow-hidden bg-gray-700 aspect-[3/4]">
+            <img
+              src={`http://localhost:3000/${movie.thumbnail}`}
+              alt={movie.title}
+              className="w-full h-full object-cover group-hover:brightness-75 transition"
+              onError={(e) => {
+                e.target.src = 'https://via.placeholder.com/300x400?text=' + movie.title;
+              }}
+            />
 
-        {/* Movie Grid */}
-        <div className="movie-grid">
-          {currentMovies.map((movie) => (
-            <div className="movie-card-item" key={movie.id}>
-              {/* Poster frame */}
-              <div className="movie-poster-frame">
-                <img 
-                  src={movie.poster} 
-                  alt={movie.title} 
-                  className="movie-poster-img"
-                  loading="lazy"
-                />
-                
-                {/* Format Badges (e.g. IMAX / 4DX) */}
-                <div className="movie-format-badges">
-                  {movie.formats.slice(0, 2).map((fmt, i) => (
-                    <span key={i} className="fmt-badge">{fmt}</span>
-                  ))}
-                </div>
-
-                {/* Rating Badge */}
-                <span className={`movie-rating-badge ${getRatingBadgeClass(movie.rating)}`}>
-                  {movie.rating}
-                </span>
-
-                {/* Hot Movie Indicator */}
-                {movie.isHot && <span className="hot-tag">HOT</span>}
-
-                {/* Interactive Card Hover Overlay */}
-                <div className="movie-card-hover-overlay">
-                  <div className="overlay-details">
-                    <p className="overlay-synopsis">{movie.synopsis.slice(0, 100)}...</p>
-                    <div className="overlay-meta">
-                      <p><strong>Đạo diễn:</strong> {movie.director}</p>
-                      <p><strong>Khởi chiếu:</strong> {new Date(movie.releaseDate).toLocaleDateString('vi-VN')}</p>
-                    </div>
-                  </div>
-                  
-                  <div className="overlay-actions">
-                    <button 
-                      className="overlay-btn btn-trailer"
-                      onClick={() => onWatchTrailer(movie)}
-                    >
-                      <Play size={14} />
-                      <span>Xem Trailer</span>
-                    </button>
-                    
-                    {movie.isNowShowing ? (
-                      <button 
-                        className="overlay-btn btn-book-ticket"
-                        onClick={() => onBookTicket(movie)}
-                      >
-                        <Calendar size={14} />
-                        <span>Mua Vé</span>
-                      </button>
-                    ) : (
-                      <button 
-                        className="overlay-btn btn-coming-soon"
-                        disabled
-                      >
-                        <Eye size={14} />
-                        <span>Sắp Chiếu</span>
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              {/* Title & Info */}
-              <div className="movie-card-info">
-                <h3 className="movie-card-title" title={movie.title}>{movie.title}</h3>
-                <p className="movie-card-genre">{movie.genre}</p>
-                <div className="movie-card-score-wrap">
-                  {movie.isNowShowing ? (
-                    <>
-                      <Star size={16} className="star-filled" />
-                      <span className="score-num">{movie.score}</span>
-                      <span className="duration-text">| {movie.duration} phút</span>
-                    </>
-                  ) : (
-                    <span className="release-date-announce">Khởi chiếu: {new Date(movie.releaseDate).toLocaleDateString('vi-VN')}</span>
-                  )}
-                </div>
+            {/* Play Button Overlay */}
+            <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
+              <div className="w-16 h-16 bg-red-600 rounded-full flex items-center justify-center">
+                <Play size={32} className="text-white fill-white" />
               </div>
             </div>
-          ))}
-        </div>
-      </div>
-    </section>
+
+            {/* Year Badge */}
+            <div className="absolute top-2 right-2 bg-black bg-opacity-70 rounded-full px-3 py-1 flex items-center gap-1">
+              <span className="text-white text-sm font-bold">{movie.release_year}</span>
+            </div>
+
+            {/* Status Badge */}
+            <div className="absolute top-2 left-2 bg-red-600 px-3 py-1 rounded text-white text-xs font-bold">
+              {movie.status === 'no_n_th_nh' ? '🎬 Đang Chiếu' : movie.status}
+            </div>
+          </div>
+
+          {/* Movie Info */}
+          <div className="p-4">
+            <h3 className="text-white font-bold text-sm line-clamp-2 mb-2">
+              {movie.title}
+            </h3>
+
+            {/* Genres */}
+            {movie.genres && movie.genres.length > 0 && (
+              <div className="flex flex-wrap gap-1 mb-2">
+                {movie.genres.map((genre) => (
+                  <span
+                    key={genre.id}
+                    className="inline-block bg-red-600 text-white text-xs px-2 py-1 rounded"
+                  >
+                    {genre.name}
+                  </span>
+                ))}
+              </div>
+            )}
+
+            {/* Countries */}
+            {movie.countries && movie.countries.length > 0 && (
+              <div className="flex flex-wrap gap-1 mb-2">
+                {movie.countries.map((country) => (
+                  <span
+                    key={country.id}
+                    className="inline-block bg-blue-600 text-white text-xs px-2 py-1 rounded"
+                  >
+                    {country.name}
+                  </span>
+                ))}
+              </div>
+            )}
+
+            <div className="flex items-center justify-between text-xs text-gray-400 mb-2">
+              <span>{movie.duration}</span>
+              <span>{movie.language}</span>
+            </div>
+
+            {/* Price */}
+            <div className="flex items-center gap-1 text-yellow-400 text-sm font-bold mb-3">
+              <DollarSign size={14} />
+              <span>{movie.ticket_price} VND</span>
+            </div>
+
+            {/* Book Button */}
+            <div className="border-t border-gray-700 pt-3">
+              <button className="w-full bg-red-600 hover:bg-red-700 text-white text-xs font-bold py-2 rounded transition">
+                Đặt Vé Ngay
+              </button>
+            </div>
+          </div>
+        </Link>
+      ))}
+    </div>
   );
 }

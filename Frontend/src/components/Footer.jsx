@@ -1,81 +1,79 @@
-import React from 'react';
-import { PhoneCall, Mail, MapPin } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Mail, Phone, MapPin } from 'lucide-react';
 
 export default function Footer() {
   return (
-    <footer className="cgv-footer">
-      <div className="footer-top-links">
-        <div className="footer-container links-grid">
-          <div className="footer-col">
-            <h4>CGV Việt Nam</h4>
-            <ul>
-              <li><a href="#about">Giới Thiệu</a></li>
-              <li><a href="#jobs">Tuyển Dụng</a></li>
-              <li><a href="#press">Tin Tức & Truyền Thông</a></li>
-              <li><a href="#advertise">Quảng Cáo CGV</a></li>
-            </ul>
+    <footer className="bg-gray-800 text-gray-300 mt-16">
+      <div className="container mx-auto px-4 py-12">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+          {/* Company Info */}
+          <div>
+            <h3 className="text-white font-bold text-lg mb-4">CGV Cinema</h3>
+            <p className="text-sm leading-relaxed">
+              Hệ thống rạp chiếu phim hiện đại nhất tại Việt Nam.
+            </p>
           </div>
-          <div className="footer-col">
-            <h4>Điều Khoản Sử Dụng</h4>
-            <ul>
-              <li><a href="#terms">Điều Khoản Chung</a></li>
-              <li><a href="#terms-purchase">Điều Khoản Giao Dịch</a></li>
-              <li><a href="#privacy">Chính Sách Thanh Toán</a></li>
-              <li><a href="#privacy-policy">Chính Sách Bảo Mật</a></li>
-            </ul>
-          </div>
-          <div className="footer-col">
-            <h4>Chăm Sóc Khách Hàng</h4>
-            <ul>
-              <li><a href="#hotline">Hotline: 1900 6017</a></li>
-              <li><a href="#hours">Giờ làm việc: 8:00 - 22:00</a></li>
-              <li><a href="#email">Email: hoidap@cgv.vn</a></li>
-              <li><a href="#faq">Câu Hỏi Thường Gặp</a></li>
-            </ul>
-          </div>
-          <div className="footer-col social-col">
-            <h4>Kết Nối Với Chúng Tôi</h4>
-            <div className="social-row">
-              <a href="https://facebook.com" target="_blank" rel="noreferrer" className="social-icon-btn fb" title="Facebook">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg>
-              </a>
-              <a href="https://youtube.com" target="_blank" rel="noreferrer" className="social-icon-btn yt" title="Youtube">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"></path><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"></polygon></svg>
-              </a>
-              <a href="https://instagram.com" target="_blank" rel="noreferrer" className="social-icon-btn ig" title="Instagram">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
-              </a>
-            </div>
-            
-            <h4 className="app-download-title">Tải Ứng Dụng CGV</h4>
-            <div className="store-buttons">
-              <a href="#appstore" className="store-btn">
-                <span>App Store</span>
-              </a>
-              <a href="#googleplay" className="store-btn">
-                <span>Google Play</span>
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
 
-      <div className="footer-bottom-info">
-        <div className="footer-container info-flex">
-          <div className="company-details">
-            <h3>CÔNG TY TNHH CJ CGV VIETNAM</h3>
-            <p><MapPin size={12} style={{ marginRight: '6px' }} /> Lầu 5, Tòa nhà Vista, 628C Xa Lộ Hà Nội, Phường An Phú, Quận 2, TP. Hồ Chí Minh</p>
-            <p><PhoneCall size={12} style={{ marginRight: '6px' }} /> Hotline: 1900 6017 | <Mail size={12} style={{ marginRight: '6px' }} /> Email: hoidap@cgv.vn</p>
-            <p>Giấy CNĐKDN: 0303675393, đăng ký lần đầu ngày 31/07/2008, cấp bởi Sở KHĐT TP.HCM</p>
+          {/* Quick Links */}
+          <div>
+            <h4 className="text-white font-bold mb-4">Liên Kết Nhanh</h4>
+            <ul className="space-y-2 text-sm">
+              <li><Link to="/" className="hover:text-white transition">Trang Chủ</Link></li>
+              <li><Link to="/movies" className="hover:text-white transition">Phim Đang Chiếu</Link></li>
+              <li><a href="#" className="hover:text-white transition">Giá Vé</a></li>
+              <li><a href="#" className="hover:text-white transition">Khuyến Mãi</a></li>
+            </ul>
           </div>
-          <div className="bct-logo">
-            {/* Ministry of Industry and Trade Vietnam verified badge */}
-            <span className="gov-badge">ĐÃ ĐĂNG KÝ BỘ CÔNG THƯƠNG</span>
+
+          {/* Support */}
+          <div>
+            <h4 className="text-white font-bold mb-4">Hỗ Trợ</h4>
+            <ul className="space-y-2 text-sm">
+              <li><a href="#" className="hover:text-white transition">Câu Hỏi Thường Gặp</a></li>
+              <li><a href="#" className="hover:text-white transition">Liên Hệ</a></li>
+              <li><a href="#" className="hover:text-white transition">Điều Khoản Sử Dụng</a></li>
+              <li><a href="#" className="hover:text-white transition">Chính Sách Bảo Mật</a></li>
+            </ul>
+          </div>
+
+          {/* Contact Info */}
+          <div>
+            <h4 className="text-white font-bold mb-4">Liên Hệ</h4>
+            <ul className="space-y-3 text-sm">
+              <li className="flex items-center gap-2">
+                <Phone size={16} />
+                <span>1900 1234</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <Mail size={16} />
+                <span>support@cgv.com</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <MapPin size={16} />
+                <span>Hà Nội, TP.HCM</span>
+              </li>
+            </ul>
           </div>
         </div>
-      </div>
-      <div className="footer-copyright">
-        <p>&copy; {new Date().getFullYear()} CJ CGV. All rights reserved.</p>
+
+        <div className="border-t border-gray-700 pt-8">
+          <div className="flex justify-between items-center flex-wrap gap-4">
+            <p className="text-sm">
+              &copy; 2024 CGV Cinema. Tất cả các quyền được bảo lưu.
+            </p>
+            <div className="flex gap-4">
+              <a href="#" className="hover:text-white transition">
+                f
+              </a>
+              <a href="#" className="hover:text-white transition">
+                📷
+              </a>
+              <a href="#" className="hover:text-white transition">
+                ▶
+              </a>
+            </div>
+          </div>
+        </div>
       </div>
     </footer>
   );

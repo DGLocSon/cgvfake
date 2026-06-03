@@ -1,110 +1,99 @@
-import React, { useState, useEffect } from 'react';
-import { Play, Calendar, ChevronLeft, ChevronRight, Star } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 
-export default function HeroCarousel({ movies, onWatchTrailer, onBookTicket }) {
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const featuredMovies = movies.filter(movie => movie.isHot);
+export default function HeroCarousel() {
+  const [currentSlide, setCurrentSlide] = useState(0);
+
+  const slides = [
+    {
+      id: 1,
+      title: 'Inside Out 2',
+      image: 'https://via.placeholder.com/1920x600?text=Inside+Out+2',
+      description: 'Phim hoạt hình đình đám',
+    },
+    {
+      id: 2,
+      title: 'Deadpool & Wolverine',
+      image: 'https://via.placeholder.com/1920x600?text=Deadpool+%26+Wolverine',
+      description: 'Action blockbuster',
+    },
+    {
+      id: 3,
+      title: 'Kung Fu Panda 4',
+      image: 'https://via.placeholder.com/1920x600?text=Kung+Fu+Panda+4',
+      description: 'Phiêu lưu hành động',
+    },
+  ];
 
   useEffect(() => {
     const timer = setInterval(() => {
-      handleNext();
-    }, 6000);
+      setCurrentSlide((prev) => (prev + 1) % slides.length);
+    }, 5000);
     return () => clearInterval(timer);
-  }, [currentIndex]);
+  }, []);
 
-  const handleNext = () => {
-    setCurrentIndex((prevIndex) => (prevIndex + 1) % featuredMovies.length);
+  const prevSlide = () => {
+    setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length);
   };
 
-  const handlePrev = () => {
-    setCurrentIndex((prevIndex) => (prevIndex - 1 + featuredMovies.length) % featuredMovies.length);
+  const nextSlide = () => {
+    setCurrentSlide((prev) => (prev + 1) % slides.length);
   };
-
-  if (featuredMovies.length === 0) return null;
-
-  const currentMovie = featuredMovies[currentIndex];
 
   return (
-    <div className="hero-carousel-container">
-      {/* Background slide */}
-      <div 
-        className="carousel-backdrop" 
-        style={{ backgroundImage: `url(${currentMovie.backdrop})` }}
-      >
-        <div className="carousel-overlay-gradient"></div>
-      </div>
+    <div className="relative w-full h-96 md:h-96 bg-gray-800 overflow-hidden">
+      {/* Slides */}
+      {slides.map((slide, idx) => (
+        <div
+          key={slide.id}
+          className={`absolute inset-0 transition-opacity duration-1000 ${
+            idx === currentSlide ? 'opacity-100' : 'opacity-0'
+          }`}
+        >
+          <img
+            src={slide.image}
+            alt={slide.title}
+            className="w-full h-full object-cover"
+          />
+          <div className="absolute inset-0 bg-black bg-opacity-40"></div>
 
-      {/* Content wrapper */}
-      <div className="carousel-content-wrapper">
-        <div className="carousel-grid">
-          {/* Movie Poster */}
-          <div className="carousel-poster-column">
-            <img 
-              src={currentMovie.poster} 
-              alt={currentMovie.title} 
-              className="carousel-poster-img"
-            />
-            {currentMovie.isHot && <span className="hot-movie-badge">HOT</span>}
-          </div>
-
-          {/* Movie details */}
-          <div className="carousel-info-column">
-            <div className="movie-meta-info">
-              <span className={`rating-badge ${currentMovie.rating.toLowerCase()}`}>
-                {currentMovie.rating}
-              </span>
-              <span className="movie-format-tags">
-                {currentMovie.formats.join(' / ')}
-              </span>
-              {currentMovie.score > 0 && (
-                <span className="movie-rating-stars">
-                  <Star size={16} className="star-filled" />
-                  <strong>{currentMovie.score}</strong>/10
-                </span>
-              )}
-            </div>
-
-            <h1 className="carousel-movie-title">{currentMovie.title}</h1>
-            <h3 className="carousel-movie-subtitle">{currentMovie.originalTitle}</h3>
-            
-            <p className="carousel-movie-genre">{currentMovie.genre} | {currentMovie.duration} phút</p>
-            <p className="carousel-movie-synopsis">{currentMovie.synopsis}</p>
-
-            <div className="carousel-action-buttons">
-              <button 
-                className="btn-primary-cgv"
-                onClick={() => onBookTicket(currentMovie)}
-              >
-                <Calendar size={18} />
-                <span>ĐẶT VÉ NGAY</span>
-              </button>
-              <button 
-                className="btn-outline-cgv"
-                onClick={() => onWatchTrailer(currentMovie)}
-              >
-                <Play size={18} />
-                <span>XEM TRAILER</span>
+          {/* Text Overlay */}
+          <div className="absolute inset-0 flex items-center justify-start">
+            <div className="container mx-auto px-4 text-white z-10">
+              <h2 className="text-5xl font-bold mb-4">{slide.title}</h2>
+              <p className="text-xl mb-8">{slide.description}</p>
+              <button className="bg-red-600 hover:bg-red-700 text-white px-8 py-3 rounded-lg font-bold transition">
+                Đặt Vé Ngay
               </button>
             </div>
           </div>
         </div>
-      </div>
+      ))}
 
-      {/* Slide Controls */}
-      <button className="carousel-control-btn prev" onClick={handlePrev}>
+      {/* Navigation Buttons */}
+      <button
+        onClick={prevSlide}
+        className="absolute left-4 top-1/2 -translate-y-1/2 bg-white bg-opacity-50 hover:bg-opacity-75 text-black p-2 rounded-full transition z-20"
+      >
         <ChevronLeft size={24} />
       </button>
-      <button className="carousel-control-btn next" onClick={handleNext}>
+
+      <button
+        onClick={nextSlide}
+        className="absolute right-4 top-1/2 -translate-y-1/2 bg-white bg-opacity-50 hover:bg-opacity-75 text-black p-2 rounded-full transition z-20"
+      >
         <ChevronRight size={24} />
       </button>
 
-      {/* Dots indicators */}
-      <div className="carousel-dots-container">
-        {featuredMovies.map((_, index) => (
+      {/* Indicators */}
+      <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex gap-2 z-20">
+        {slides.map((_, idx) => (
           <button
-            key={index}
-            className={`carousel-dot ${index === currentIndex ? 'active' : ''}`}
-            onClick={() => setCurrentIndex(index)}
+            key={idx}
+            onClick={() => setCurrentSlide(idx)}
+            className={`w-3 h-3 rounded-full transition ${
+              idx === currentSlide ? 'bg-red-600 w-8' : 'bg-white bg-opacity-50'
+            }`}
           ></button>
         ))}
       </div>

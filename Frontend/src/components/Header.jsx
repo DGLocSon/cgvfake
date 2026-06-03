@@ -1,158 +1,131 @@
-import React, { useState } from 'react';
-import { Search, MapPin, User, LogIn, Menu, X, Calendar, Film } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import { Menu, X, LogOut, User } from 'lucide-react';
 
-export default function Header({ currentCity, setCurrentCity, onQuickBookingClick }) {
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [isSearchFocused, setIsSearchFocused] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
+export default function Header() {
+  const [isOpen, setIsOpen] = useState(false);
+  const [user, setUser] = useState(null);
 
-  const cities = ['Hồ Chí Minh', 'Hà Nội', 'Đà Nẵng', 'Hải Phòng', 'Nha Trang', 'Cần Thơ'];
+  useEffect(() => {
+    const token = localStorage.getItem('token');
+    const userData = localStorage.getItem('user');
+    if (token && userData) {
+      setUser(JSON.parse(userData));
+    }
+  }, []);
+
+  const handleLogout = () => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    setUser(null);
+  };
 
   return (
-    <header className="cgv-header">
-      {/* Top utility bar */}
-      <div className="header-top-bar">
-        <div className="header-container top-bar-flex">
-          <div className="top-bar-left">
-            <span className="promo-ticker">🍿 Đặt vé online ngay - Nhận ngàn quà hay!</span>
-          </div>
-          <div className="top-bar-right">
-            {/* City Selection */}
-            <div className="city-selector">
-              <MapPin size={14} className="icon-red" />
-              <select 
-                value={currentCity} 
-                onChange={(e) => setCurrentCity(e.target.value)}
-                className="city-select-dropdown"
-              >
-                {cities.map((city) => (
-                  <option key={city} value={city}>{city}</option>
-                ))}
-              </select>
+    <header className="bg-gradient-to-r from-red-700 to-red-900 text-white sticky top-0 z-50 shadow-lg">
+      <div className="container mx-auto px-4 py-4">
+        <div className="flex justify-between items-center">
+          {/* Logo */}
+          <Link to="/" className="text-3xl font-bold flex items-center gap-2">
+            <div className="w-10 h-10 bg-white text-red-700 rounded-full flex items-center justify-center font-bold">
+              CGV
             </div>
-            
-            <span className="divider-vertical"></span>
-            
-            <a href="#thanh-vien" className="top-bar-link">
-              <User size={14} />
-              <span>Thành viên CGV</span>
-            </a>
-            <a href="#tin-tuc" className="top-bar-link">
-              <span>Tin tức & Sự kiện</span>
-            </a>
-          </div>
-        </div>
-      </div>
+            <span className="hidden sm:inline">CGV Cinema</span>
+          </Link>
 
-      {/* Main header navbar */}
-      <div className="header-main-nav">
-        <div className="header-container main-nav-flex">
-          {/* Mobile Menu Button */}
-          <button 
-            className="mobile-menu-toggle"
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          >
-            {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
+          {/* Desktop Navigation */}
+          <nav className="hidden md:flex gap-8 items-center">
+            <Link to="/" className="hover:text-red-200 transition">
+              Trang Chủ
+            </Link>
+            <Link to="/movies" className="hover:text-red-200 transition">
+              Phim
+            </Link>
+            <Link to="/movies" className="hover:text-red-200 transition">
+              Lịch Chiếu
+            </Link>
+            <Link to="/movies" className="hover:text-red-200 transition">
+              Rạp
+            </Link>
 
-          {/* CGV Logo */}
-          <div className="cgv-logo-container">
-            <a href="/" className="cgv-logo-link">
-              <span className="logo-c">C</span>
-              <span className="logo-g">G</span>
-              <span className="logo-v">V</span>
-              <span className="logo-sub">CINEMAS</span>
-            </a>
-          </div>
-
-          {/* Desktop Navigation Links */}
-          <nav className="desktop-navigation">
-            <ul className="nav-menu-list">
-              <li>
-                <a href="#phim" className="nav-menu-item">Phim</a>
-              </li>
-              <li>
-                <a href="#lich-chieu" className="nav-menu-item">Lịch Chiếu</a>
-              </li>
-              <li>
-                <a href="#rap" className="nav-menu-item">Rạp CGV</a>
-              </li>
-              <li>
-                <a href="#khuyen-mai" className="nav-menu-item">Khuyến Mãi</a>
-              </li>
-              <li>
-                <a href="#trai-nghiem" className="nav-menu-item">Trải Nghiệm</a>
-              </li>
-            </ul>
+            {user ? (
+              <div className="flex items-center gap-4">
+                <Link to="/account" className="flex items-center gap-2 hover:text-red-200 transition">
+                  <User size={20} />
+                  {user.name}
+                </Link>
+                <button
+                  onClick={handleLogout}
+                  className="flex items-center gap-2 bg-red-600 px-4 py-2 rounded hover:bg-red-800 transition"
+                >
+                  <LogOut size={20} />
+                  Đăng Xuất
+                </button>
+              </div>
+            ) : (
+              <div className="flex gap-2">
+                <Link
+                  to="/login"
+                  className="px-4 py-2 border border-white rounded hover:bg-red-600 transition"
+                >
+                  Đăng Nhập
+                </Link>
+                <Link
+                  to="/register"
+                  className="px-4 py-2 bg-white text-red-700 rounded hover:bg-red-100 transition"
+                >
+                  Đăng Ký
+                </Link>
+              </div>
+            )}
           </nav>
 
-          {/* Right side actions (Search + Book button) */}
-          <div className="header-actions">
-            {/* Search Input */}
-            <div className={`search-container ${isSearchFocused ? 'focused' : ''}`}>
-              <input
-                type="text"
-                placeholder="Tìm phim, rạp..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                onFocus={() => setIsSearchFocused(true)}
-                onBlur={() => setIsSearchFocused(false)}
-                className="search-input"
-              />
-              <Search size={18} className="search-icon" />
-            </div>
-
-            {/* Quick Booking Button */}
-            <button 
-              className="quick-booking-btn"
-              onClick={onQuickBookingClick}
-            >
-              <Calendar size={16} />
-              <span>MUA VÉ NHANH</span>
-            </button>
-
-            {/* Account Icon */}
-            <button className="auth-circle-btn" title="Đăng nhập / Đăng ký">
-              <LogIn size={18} />
-            </button>
-          </div>
+          {/* Mobile Menu Button */}
+          <button
+            className="md:hidden"
+            onClick={() => setIsOpen(!isOpen)}
+          >
+            {isOpen ? <X size={24} /> : <Menu size={24} />}
+          </button>
         </div>
-      </div>
 
-      {/* Mobile drawer navigation */}
-      <div className={`mobile-nav-drawer ${isMobileMenuOpen ? 'open' : ''}`}>
-        <ul className="mobile-nav-list">
-          <li>
-            <a href="#phim" onClick={() => setIsMobileMenuOpen(false)}>Phim Đang Chiếu</a>
-          </li>
-          <li>
-            <a href="#lich-chieu" onClick={() => setIsMobileMenuOpen(false)}>Lịch Chiếu</a>
-          </li>
-          <li>
-            <a href="#rap" onClick={() => setIsMobileMenuOpen(false)}>Rạp CGV</a>
-          </li>
-          <li>
-            <a href="#khuyen-mai" onClick={() => setIsMobileMenuOpen(false)}>Khuyến Mãi</a>
-          </li>
-          <li>
-            <a href="#trai-nghiem" onClick={() => setIsMobileMenuOpen(false)}>Trải Nghiệm Đặc Biệt</a>
-          </li>
-          <li className="mobile-nav-divider"></li>
-          <li>
-            <a href="#thanh-vien" onClick={() => setIsMobileMenuOpen(false)}>Thành viên CGV</a>
-          </li>
-          <li>
-            <button 
-              className="mobile-quick-booking-btn" 
-              onClick={() => {
-                setIsMobileMenuOpen(false);
-                onQuickBookingClick();
-              }}
-            >
-              Đặt Vé Nhanh
-            </button>
-          </li>
-        </ul>
+        {/* Mobile Navigation */}
+        {isOpen && (
+          <nav className="md:hidden mt-4 flex flex-col gap-4 pb-4">
+            <Link to="/" className="hover:text-red-200 transition">
+              Trang Chủ
+            </Link>
+            <Link to="/movies" className="hover:text-red-200 transition">
+              Phim
+            </Link>
+            <Link to="/movies" className="hover:text-red-200 transition">
+              Lịch Chiếu
+            </Link>
+            {user ? (
+              <>
+                <Link to="/account" className="flex items-center gap-2 hover:text-red-200 transition">
+                  <User size={20} />
+                  Tài Khoản
+                </Link>
+                <button
+                  onClick={handleLogout}
+                  className="flex items-center gap-2 bg-red-600 px-4 py-2 rounded hover:bg-red-800 transition"
+                >
+                  <LogOut size={20} />
+                  Đăng Xuất
+                </button>
+              </>
+            ) : (
+              <div className="flex gap-2">
+                <Link to="/login" className="px-4 py-2 border border-white rounded hover:bg-red-600 transition">
+                  Đăng Nhập
+                </Link>
+                <Link to="/register" className="px-4 py-2 bg-white text-red-700 rounded hover:bg-red-100 transition">
+                  Đăng Ký
+                </Link>
+              </div>
+            )}
+          </nav>
+        )}
       </div>
     </header>
   );

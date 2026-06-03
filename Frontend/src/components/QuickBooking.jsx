@@ -1,158 +1,104 @@
-import React, { useState, useEffect } from 'react';
-import { ChevronDown, Film, MapPin, Calendar, Clock, Ticket } from 'lucide-react';
-import { movies, cinemas, dates, showtimes } from '../data/mockData';
+import { useState } from 'react';
+import { MapPin, Calendar, Clock } from 'lucide-react';
 
-export default function QuickBooking({ currentCity, onShowtimeSelect }) {
-  const [selectedMovieId, setSelectedMovieId] = useState('');
-  const [selectedCinemaId, setSelectedCinemaId] = useState('');
-  const [selectedDateValue, setSelectedDateValue] = useState('');
-  const [availableCinemas, setAvailableCinemas] = useState([]);
-  const [availableDates, setAvailableDates] = useState([]);
-  const [availableShowtimes, setAvailableShowtimes] = useState([]);
+export default function QuickBooking() {
+  const [formData, setFormData] = useState({
+    location: '',
+    date: '',
+    time: '',
+  });
 
-  // Get only Now Showing movies for booking
-  const activeMovies = movies.filter(m => m.isNowShowing);
+  const locations = ['Hà Nội', 'TP.HCM', 'Đà Nẵng', 'Hải Phòng'];
 
-  // Filter cinemas based on city and selected movie
-  useEffect(() => {
-    let filtered = cinemas;
-    if (currentCity) {
-      filtered = cinemas.filter(c => c.city === currentCity);
-    }
-    setAvailableCinemas(filtered);
-
-    // Reset downstream selections if they are no longer valid
-    if (selectedCinemaId && !filtered.find(c => c.id === selectedCinemaId)) {
-      setSelectedCinemaId('');
-      setSelectedDateValue('');
-      setAvailableShowtimes([]);
-    }
-  }, [currentCity, selectedMovieId]);
-
-  // When movie changes, reset downstream
-  const handleMovieChange = (e) => {
-    setSelectedMovieId(e.target.value);
-    setSelectedCinemaId('');
-    setSelectedDateValue('');
-    setAvailableShowtimes([]);
+  const handleChange = (e) => {
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value,
+    });
   };
 
-  // When cinema changes
-  const handleCinemaChange = (e) => {
-    setSelectedCinemaId(e.target.value);
-    setSelectedDateValue('');
-    setAvailableShowtimes([]);
-  };
-
-  // When date changes
-  const handleDateChange = (e) => {
-    setSelectedDateValue(e.target.value);
-  };
-
-  // Calculate available showtimes when movie, cinema, date are chosen
-  useEffect(() => {
-    if (selectedMovieId && selectedCinemaId && selectedDateValue) {
-      const key = `${selectedMovieId}_${selectedCinemaId}_${selectedDateValue}`;
-      const times = showtimes[key] || [];
-      setAvailableShowtimes(times);
-    } else {
-      setAvailableShowtimes([]);
-    }
-  }, [selectedMovieId, selectedCinemaId, selectedDateValue]);
-
-  const handleTimeClick = (timeInfo) => {
-    const movieObj = movies.find(m => m.id === parseInt(selectedMovieId));
-    const cinemaObj = cinemas.find(c => c.id === selectedCinemaId);
-    const dateObj = dates.find(d => d.value === selectedDateValue);
-
-    if (movieObj && cinemaObj && dateObj) {
-      onShowtimeSelect(timeInfo, movieObj, cinemaObj, dateObj);
-    }
+  const handleSearch = (e) => {
+    e.preventDefault();
+    // TODO: Implement search functionality
+    console.log('Search:', formData);
   };
 
   return (
-    <div className="quick-booking-panel-container">
-      <div className="quick-booking-card">
-        <div className="quick-booking-title">
-          <Ticket size={20} className="icon-red" />
-          <h3>MUA VÉ NHANH</h3>
-        </div>
+    <section className="bg-gradient-to-r from-red-700 to-red-900 py-12 -mt-20 relative z-10">
+      <div className="container mx-auto px-4">
+        <div className="bg-gray-800 rounded-lg p-8">
+          <h2 className="text-2xl font-bold text-white mb-6">Đặt Vé Nhanh</h2>
 
-        <div className="quick-booking-selectors">
-          {/* Movie select */}
-          <div className="selector-group">
-            <label><Film size={14} /> Chọn Phim</label>
-            <div className="select-wrapper">
-              <select value={selectedMovieId} onChange={handleMovieChange}>
-                <option value="">-- Tất cả phim --</option>
-                {activeMovies.map(m => (
-                  <option key={m.id} value={m.id}>{m.title}</option>
-                ))}
-              </select>
-              <ChevronDown className="select-arrow" size={16} />
-            </div>
-          </div>
-
-          {/* Cinema select */}
-          <div className="selector-group">
-            <label><MapPin size={14} /> Chọn Rạp ({currentCity})</label>
-            <div className="select-wrapper">
-              <select 
-                value={selectedCinemaId} 
-                onChange={handleCinemaChange}
-                disabled={!selectedMovieId}
+          <form onSubmit={handleSearch} className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            {/* Location */}
+            <div>
+              <label className="block text-gray-300 text-sm font-semibold mb-2">
+                <MapPin size={16} className="inline mr-2" />
+                Rạp Chiếu
+              </label>
+              <select
+                name="location"
+                value={formData.location}
+                onChange={handleChange}
+                className="w-full bg-gray-700 border border-gray-600 rounded-lg py-2 px-3 text-white focus:border-red-500 focus:outline-none"
               >
-                <option value="">-- Chọn rạp --</option>
-                {availableCinemas.map(c => (
-                  <option key={c.id} value={c.id}>{c.name}</option>
+                <option value="">Chọn Rạp</option>
+                {locations.map((loc) => (
+                  <option key={loc} value={loc}>
+                    {loc}
+                  </option>
                 ))}
               </select>
-              <ChevronDown className="select-arrow" size={16} />
             </div>
-          </div>
 
-          {/* Date select */}
-          <div className="selector-group">
-            <label><Calendar size={14} /> Chọn Ngày</label>
-            <div className="select-wrapper">
-              <select 
-                value={selectedDateValue} 
-                onChange={handleDateChange}
-                disabled={!selectedCinemaId}
+            {/* Date */}
+            <div>
+              <label className="block text-gray-300 text-sm font-semibold mb-2">
+                <Calendar size={16} className="inline mr-2" />
+                Ngày
+              </label>
+              <input
+                type="date"
+                name="date"
+                value={formData.date}
+                onChange={handleChange}
+                className="w-full bg-gray-700 border border-gray-600 rounded-lg py-2 px-3 text-white focus:border-red-500 focus:outline-none"
+              />
+            </div>
+
+            {/* Time */}
+            <div>
+              <label className="block text-gray-300 text-sm font-semibold mb-2">
+                <Clock size={16} className="inline mr-2" />
+                Suất Chiếu
+              </label>
+              <select
+                name="time"
+                value={formData.time}
+                onChange={handleChange}
+                className="w-full bg-gray-700 border border-gray-600 rounded-lg py-2 px-3 text-white focus:border-red-500 focus:outline-none"
               >
-                <option value="">-- Chọn ngày --</option>
-                {dates.map(d => (
-                  <option key={d.value} value={d.value}>{d.label}</option>
-                ))}
+                <option value="">Chọn Suất</option>
+                <option value="09:00">09:00</option>
+                <option value="12:00">12:00</option>
+                <option value="15:00">15:00</option>
+                <option value="18:00">18:00</option>
+                <option value="21:00">21:00</option>
               </select>
-              <ChevronDown className="select-arrow" size={16} />
             </div>
-          </div>
-        </div>
 
-        {/* Showtimes results */}
-        {selectedMovieId && selectedCinemaId && selectedDateValue && (
-          <div className="quick-booking-showtimes-results">
-            <h4><Clock size={14} /> Suất chiếu khả dụng:</h4>
-            {availableShowtimes.length > 0 ? (
-              <div className="showtime-buttons-grid">
-                {availableShowtimes.map((st, index) => (
-                  <button 
-                    key={index}
-                    className="quick-showtime-btn"
-                    onClick={() => handleTimeClick(st)}
-                  >
-                    <span className="time-val">{st.time}</span>
-                    <span className="format-val">{st.format}</span>
-                  </button>
-                ))}
-              </div>
-            ) : (
-              <p className="no-showtimes-text">Rất tiếc, hiện rạp chưa có lịch chiếu cho phim này vào ngày đã chọn.</p>
-            )}
-          </div>
-        )}
+            {/* Search Button */}
+            <div className="flex items-end">
+              <button
+                type="submit"
+                className="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-2 rounded-lg transition"
+              >
+                Tìm Kiếm
+              </button>
+            </div>
+          </form>
+        </div>
       </div>
-    </div>
+    </section>
   );
 }

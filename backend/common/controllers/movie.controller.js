@@ -74,4 +74,38 @@ const deleteMovie = async (req, res) => {
     }
 };
 
-module.exports = { getMovies, getMovieById, createMovie, updateMovie, deleteMovie };
+const getMoviesByGenre = async (req, res) => {
+    try {
+        const { genreId } = req.params;
+        const page = parseInt(req.query.page) || 1;
+        const limit = parseInt(req.query.limit) || 10;
+        
+        if (page < 1 || limit < 1) {
+            throw new AppError(ErrorList.INVALID_INPUT);
+        }
+
+        const result = await movieService.getMoviesByGenre(genreId, page, limit);
+        res.status(200).json(result);
+    } catch (error) {
+        res.status(error.status || 500).json({ code: error.code || 'INTERNAL_SERVER_ERROR', message: error.message });
+    }
+};
+
+const getMoviesByCountry = async (req, res) => {
+    try {
+        const { countryId } = req.params;
+        const page = parseInt(req.query.page) || 1;
+        const limit = parseInt(req.query.limit) || 10;
+        
+        if (page < 1 || limit < 1) {
+            throw new AppError(ErrorList.INVALID_INPUT);
+        }
+
+        const result = await movieService.getMoviesByCountry(countryId, page, limit);
+        res.status(200).json(result);
+    } catch (error) {
+        res.status(error.status || 500).json({ code: error.code || 'INTERNAL_SERVER_ERROR', message: error.message });
+    }
+};
+
+module.exports = { getMovies, getMovieById, createMovie, updateMovie, deleteMovie, getMoviesByGenre, getMoviesByCountry };
