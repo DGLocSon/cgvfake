@@ -1,7 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 require('dotenv').config();
-const appRoute = require('./common/routes/app.route');
+const appRoute = require('./routes/app.route');
 
 const app = express();
 app.use(cors());

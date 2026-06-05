@@ -1,0 +1,85 @@
+const prisma = require('../common/prisma/prisma.js');
+const { AppError, ErrorList } = require('../common/errorlist/error.js');
+const bookTickets = async (userId, showtimeId, seatIds, selectedServices = []) => {
+    const showtime = await prisma.room_detail.findUnique({
+        where: { id: parseInt(showtimeId) },
+        include: { movies: true } 
+    });
+
+    if (!showtime) throw new AppError(ErrorList.SHOWTIME_NOT_FOUND);
+    const existingBookings = await prisma.order_seats.findMany({
+        where: {
+            seat_id: { in: seatIds.map(id => parseInt(id)) },
+            orders: {
+                room_id: showtime.room_id,
+                date: showtime.date,
+                time: showtime.time,
+                status: { in: ['completed', 'pending'] }
+            }
+        }
+    });
+
+    if (existingBookings.length > 0) {
+        throw new AppError(ErrorList.SEAT_ALREADY_BOOKED);
+    }
+
+    const ticketPrice = showtime.movies.ticket_price;
+    let totalAmount = seatIds.length * ticketPrice;
+    let validServices = [];
+
+    if (selectedServices && selectedServices.length > 0) {
+        for (const item of selectedServices) {
+            const service = await prisma.services.findUnique({ where: { id: parseInt(item.service_id) } });
+            if (service) {
+                totalAmount += (service.price * item.quantity);
+                validServices.push({
+                    service_id: parseInt(item.service_id),
+                    quantity: parseInt(item.quantity)
+                });
+            }
+        }
+    }
+
+    const result = await prisma.$transaction(async (tx) => {
+        
+        const order = await tx.orders.create({
+            data: {
+                user_id: parseInt(userId),
+                movie_id: showtime.movie_id,
+                room_id: showtime.room_id,
+                date: showtime.date,
+                time: showtime.time,
+                quantity: seatIds.length,
+                total_amount: totalAmount,
+                status: 'completed', // Tạm thời để completed, nếu có tích hợp VNPay/MoMo thì để 'pending'
+                payment_memo: 'Thanh toán trực tuyến'
+            }
+        });
+
+        const orderSeatsData = seatIds.map(seatId => ({
+            order_id: order.id,
+            seat_id: parseInt(seatId)
+        }));
+        await tx.order_seats.createMany({ data: orderSeatsData });
+        if (validServices.length > 0) {
+            const orderServicesData = validServices.map(s => ({
+                order_id: order.id,
+                service_id: s.service_id,
+                quantity: s.quantity
+            }));
+            await tx.order_services.createMany({ data: orderServicesData });
+        }
+        const ticketsData = seatIds.map((_, index) => ({
+            user_id: parseInt(userId),
+            order_id: order.id,
+            ticket_number: index + 1
+        }));
+        await tx.tickets.createMany({ data: ticketsData });
+
+        return order;
+    });
+
+    return result;
+};
+
+module.exports = { bookTickets };

@@ -1,0 +1,342 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../common/prisma/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model actors {
+  id           Int            @id @default(autoincrement())
+  name         String         @db.VarChar(100)
+  birth_date   DateTime?      @db.Date
+  nationality  String?        @db.VarChar(100)
+  created_at   DateTime?      @default(now()) @db.Timestamp(0)
+  movie_actors movie_actors[]
+}
+
+model bookmarks {
+  user_id    Int
+  movie_id   Int
+  created_at DateTime? @default(now()) @db.Timestamp(0)
+  users      users     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "bookmarks_ibfk_1")
+  movies     movies    @relation(fields: [movie_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "bookmarks_ibfk_2")
+
+  @@id([user_id, movie_id])
+  @@index([movie_id], map: "movie_id")
+}
+
+model comments {
+  id         Int       @id @default(autoincrement())
+  user_id    Int?
+  movie_id   Int?
+  content    String    @db.Text
+  created_at DateTime? @default(now()) @db.Timestamp(0)
+  users      users?    @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "comments_ibfk_1")
+  movies     movies?   @relation(fields: [movie_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "comments_ibfk_2")
+
+  @@index([movie_id], map: "idx_movie")
+  @@index([user_id], map: "user_id")
+}
+
+model countries {
+  id              Int               @id @default(autoincrement())
+  name            String            @unique(map: "name") @db.VarChar(100)
+  created_at      DateTime?         @default(now()) @db.Timestamp(0)
+  movie_countries movie_countries[]
+}
+
+model deleted_orders_log {
+  id         Int       @id @default(autoincrement())
+  order_id   Int?
+  deleted_at DateTime? @default(now()) @db.Timestamp(0)
+}
+
+model genres {
+  id           Int            @id @default(autoincrement())
+  name         String         @unique(map: "name") @db.VarChar(100)
+  created_at   DateTime?      @default(now()) @db.Timestamp(0)
+  movie_genres movie_genres[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model invoices {
+  id              Int       @id @default(autoincrement())
+  order_id        Int
+  user_id         Int
+  movie_title     String    @db.VarChar(255)
+  show_time       DateTime  @db.DateTime(0)
+  room_name       String    @db.VarChar(50)
+  seat_numbers    String    @db.Text
+  services        String    @db.Text
+  total_amount    Decimal   @db.Decimal(10, 2)
+  payment_status  String    @db.VarChar(50)
+  transaction_ref String?   @db.VarChar(100)
+  created_at      DateTime  @default(now()) @db.Timestamp(0)
+  updated_at      DateTime? @default(now()) @db.Timestamp(0)
+  orders          orders    @relation(fields: [order_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "invoices_ibfk_1")
+  users           users     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "invoices_ibfk_2")
+
+  @@index([order_id], map: "order_id")
+  @@index([user_id], map: "user_id")
+}
+
+model movie_actors {
+  movie_id Int
+  actor_id Int
+  movies   movies @relation(fields: [movie_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "movie_actors_ibfk_1")
+  actors   actors @relation(fields: [actor_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "movie_actors_ibfk_2")
+
+  @@id([movie_id, actor_id])
+  @@index([actor_id], map: "actor_id")
+}
+
+model movie_countries {
+  movie_id   Int
+  country_id Int
+  movies     movies    @relation(fields: [movie_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "movie_countries_ibfk_1")
+  countries  countries @relation(fields: [country_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "movie_countries_ibfk_2")
+
+  @@id([movie_id, country_id])
+  @@index([country_id], map: "country_id")
+}
+
+model movie_genres {
+  movie_id Int
+  genre_id Int
+  movies   movies @relation(fields: [movie_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "movie_genres_ibfk_1")
+  genres   genres @relation(fields: [genre_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "movie_genres_ibfk_2")
+
+  @@id([movie_id, genre_id])
+  @@index([genre_id], map: "genre_id")
+}
+
+model movies {
+  id              Int               @id @default(autoincrement())
+  title           String            @db.VarChar(255)
+  thumbnail       String?           @db.VarChar(255)
+  video_path      String?           @db.VarChar(255)
+  description     String?           @db.Text
+  release_year    Int?
+  status          movies_status?    @default(Ho_n_th_nh)
+  language        String?           @db.VarChar(50)
+  duration        String?           @db.VarChar(50)
+  ticket_price    Decimal?          @default(50000.00) @db.Decimal(10, 2)
+  created_at      DateTime?         @default(now()) @db.Timestamp(0)
+  updated_at      DateTime?         @default(now()) @db.Timestamp(0)
+  deleted_at      DateTime?         @db.Timestamp(0)
+  bookmarks       bookmarks[]
+  comments        comments[]
+  movie_actors    movie_actors[]
+  movie_countries movie_countries[]
+  movie_genres    movie_genres[]
+  orders          orders[]
+  ratings         ratings[]
+  room_detail     room_detail[]
+  watch_history   watch_history[]
+
+  @@index([release_year], map: "idx_release_year")
+  @@index([status], map: "idx_status")
+}
+
+model order_seats {
+  order_id Int
+  seat_id  Int
+  orders   orders @relation(fields: [order_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "order_seats_ibfk_1")
+  seats    seats  @relation(fields: [seat_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "order_seats_ibfk_2")
+
+  @@id([order_id, seat_id])
+  @@index([seat_id], map: "seat_id")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model order_services {
+  order_id   Int
+  service_id Int
+  quantity   Int
+  orders     orders   @relation(fields: [order_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "order_services_ibfk_1")
+  services   services @relation(fields: [service_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "order_services_ibfk_2")
+
+  @@id([order_id, service_id])
+  @@index([service_id], map: "service_id")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model orders {
+  id             Int              @id @default(autoincrement())
+  user_id        Int
+  movie_id       Int
+  room_id        Int
+  date           DateTime         @db.Date
+  time           DateTime         @db.Time(0)
+  quantity       Int
+  total_amount   Decimal          @db.Decimal(10, 2)
+  status         orders_status?   @default(pending)
+  payment_memo   String?          @db.VarChar(255)
+  created_at     DateTime?        @default(now()) @db.Timestamp(0)
+  updated_at     DateTime?        @default(now()) @db.Timestamp(0)
+  invoices       invoices[]
+  order_seats    order_seats[]
+  order_services order_services[]
+  users          users            @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "orders_ibfk_1")
+  movies         movies           @relation(fields: [movie_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "orders_ibfk_2")
+  rooms          rooms            @relation(fields: [room_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "orders_ibfk_3")
+  tickets        tickets[]
+  transactions   transactions[]
+
+  @@index([movie_id, date, time], map: "idx_movie_date_time")
+  @@index([user_id], map: "idx_user")
+  @@index([room_id], map: "room_id")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model ratings {
+  id       Int     @id @default(autoincrement())
+  user_id  Int?
+  movie_id Int?
+  rating   Int?
+  comment  String? @db.Text
+  users    users?  @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "ratings_ibfk_1")
+  movies   movies? @relation(fields: [movie_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "ratings_ibfk_2")
+
+  @@index([user_id, movie_id], map: "idx_user_movie")
+  @@index([movie_id], map: "movie_id")
+}
+
+model room_detail {
+  id         Int       @id @default(autoincrement())
+  movie_id   Int
+  room_id    Int
+  date       DateTime  @db.Date
+  time       DateTime  @db.Time(0)
+  created_at DateTime? @default(now()) @db.Timestamp(0)
+  movies     movies    @relation(fields: [movie_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "room_detail_ibfk_1")
+  rooms      rooms     @relation(fields: [room_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "room_detail_ibfk_2")
+
+  @@unique([movie_id, room_id, date, time], map: "unique_show")
+  @@index([date, time], map: "idx_date_time")
+  @@index([movie_id, date], map: "idx_movie_date")
+  @@index([room_id], map: "room_id")
+}
+
+model rooms {
+  id          Int           @id @default(autoincrement())
+  id_room     String        @unique(map: "id_room") @db.VarChar(50)
+  name        String        @db.VarChar(50)
+  capacity    Int           @default(50)
+  status      rooms_status? @default(active)
+  created_at  DateTime?     @default(now()) @db.Timestamp(0)
+  orders      orders[]
+  room_detail room_detail[]
+  seats       seats[]
+
+  @@index([status], map: "idx_status")
+}
+
+model seats {
+  id          Int           @id @default(autoincrement())
+  room_id     Int
+  seat_number String        @db.VarChar(10)
+  status      seats_status? @default(available)
+  order_seats order_seats[]
+  rooms       rooms         @relation(fields: [room_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "seats_ibfk_1")
+
+  @@unique([room_id, seat_number], map: "room_id")
+}
+
+model services {
+  id             Int              @id @default(autoincrement())
+  name           String           @unique(map: "name") @db.VarChar(100)
+  price          Decimal          @db.Decimal(10, 2)
+  image_url      String?          @db.VarChar(255)
+  created_at     DateTime?        @default(now()) @db.Timestamp(0)
+  order_services order_services[]
+}
+
+model tickets {
+  id            Int       @id @default(autoincrement())
+  user_id       Int
+  order_id      Int
+  ticket_number Int       @default(1)
+  created_at    DateTime? @default(now()) @db.Timestamp(0)
+  users         users     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "tickets_ibfk_1")
+  orders        orders    @relation(fields: [order_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "tickets_ibfk_2")
+
+  @@unique([order_id, ticket_number], map: "unique_order_ticket")
+  @@index([user_id], map: "user_id")
+}
+
+model transactions {
+  id                 Int       @id @default(autoincrement())
+  order_id           Int
+  vnp_txn_ref        String?   @db.VarChar(255)
+  vnp_transaction_no String?   @db.VarChar(50)
+  vnp_amount         Decimal?  @db.Decimal(15, 2)
+  vnp_response_code  String?   @db.VarChar(10)
+  momo_txn_ref       String?   @db.VarChar(255)
+  momo_trans_id      String?   @db.VarChar(50)
+  momo_amount        Decimal?  @db.Decimal(15, 2)
+  momo_result_code   String?   @db.VarChar(10)
+  created_at         DateTime? @default(now()) @db.Timestamp(0)
+  orders             orders    @relation(fields: [order_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "transactions_ibfk_1")
+
+  @@index([order_id], map: "order_id")
+}
+
+model users {
+  id            Int             @id @default(autoincrement())
+  username      String          @unique(map: "username") @db.VarChar(50)
+  password      String          @db.VarChar(255)
+  email         String          @unique(map: "email") @db.VarChar(100)
+  avatar        String?         @db.VarChar(255)
+  role          users_role?     @default(user)
+  created_at    DateTime?       @default(now()) @db.Timestamp(0)
+  bookmarks     bookmarks[]
+  comments      comments[]
+  invoices      invoices[]
+  orders        orders[]
+  ratings       ratings[]
+  tickets       tickets[]
+  watch_history watch_history[]
+}
+
+model watch_history {
+  id         Int       @id @default(autoincrement())
+  user_id    Int
+  movie_id   Int
+  watched_at DateTime? @default(now()) @db.Timestamp(0)
+  users      users     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "watch_history_ibfk_1")
+  movies     movies    @relation(fields: [movie_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "watch_history_ibfk_2")
+
+  @@unique([user_id, movie_id], map: "unique_watch")
+  @@index([user_id], map: "idx_user")
+  @@index([movie_id], map: "movie_id")
+}
+
+enum seats_status {
+  available
+  booked
+}
+
+enum rooms_status {
+  active
+  inactive
+}
+
+enum users_role {
+  user
+  admin
+}
+
+enum movies_status {
+  ang_chi_u  @map("Đang chiếu")
+  Ho_n_th_nh @map("Hoàn thành")
+  S_p_chi_u  @map("Sắp chiếu")
+}
+
+enum orders_status {
+  pending
+  completed
+  cancelled
+}
