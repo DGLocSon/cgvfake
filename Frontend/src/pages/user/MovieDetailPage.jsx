@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Clock, Calendar, SpeakerHigh, Play, Star, ArrowLeft, Info, CalendarBlank } from '@phosphor-icons/react';
-import { movieAPI, showtimeAPI } from '../services/api';
+import { movieAPI, showtimeAPI } from '../../services/api';
 import { motion, AnimatePresence } from 'motion/react';
 
 export default function MovieDetailPage() {

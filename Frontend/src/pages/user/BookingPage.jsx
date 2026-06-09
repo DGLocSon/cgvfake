@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Ticket, CreditCard, Info, MapPin } from '@phosphor-icons/react';
-import { seatAPI, bookingAPI } from '../services/api';
-import SeatMapModal from '../components/SeatMapModal';
+import { seatAPI, bookingAPI } from '../../services/api';
+import SeatMapModal from '../../components/user/SeatMapModal';
 import { motion } from 'motion/react';
 
 export default function BookingPage() {

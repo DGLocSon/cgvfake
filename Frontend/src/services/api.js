@@ -71,3 +71,4 @@ export const countryAPI = {
 };
 
 export default api;
+

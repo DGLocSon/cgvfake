@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { movieAPI } from '../services/api';
-import MovieList from '../components/MovieList';
-import HeroCarousel from '../components/HeroCarousel';
-import Promotions from '../components/Promotions';
-import QuickBooking from '../components/QuickBooking';
+import { movieAPI } from '../../services/api';
+import MovieList from '../../components/user/MovieList';
+import HeroCarousel from '../../components/user/HeroCarousel';
+import Promotions from '../../components/user/Promotions';
+import QuickBooking from '../../components/user/QuickBooking';
 import { ArrowRight, Monitor, GameController, VideoCamera } from '@phosphor-icons/react';
 import { motion } from 'motion/react';
 

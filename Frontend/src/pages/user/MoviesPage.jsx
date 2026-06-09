@@ -1,6 +1,6 @@
 import { useEffect, useState, useMemo } from 'react';
-import { movieAPI, genreAPI, countryAPI } from '../services/api';
-import MovieList from '../components/MovieList';
+import { movieAPI, genreAPI, countryAPI } from '../../services/api';
+import MovieList from '../../components/user/MovieList';
 import { Funnel, X, MagnifyingGlass, Info } from '@phosphor-icons/react';
 import { motion, AnimatePresence } from 'motion/react';
 
