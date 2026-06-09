@@ -1,9 +1,7 @@
-import { useState } from 'react';
+import { motion } from 'motion/react';
+import { Check, Info } from '@phosphor-icons/react';
 
 export default function SeatMapModal({ seats, selectedSeats, onSeatToggle }) {
-  const [hoveredSeat, setHoveredSeat] = useState(null);
-
-  // Create seat grid (typically 10 rows x 15 cols)
   const rows = 10;
   const cols = 15;
   const seatGrid = Array.from({ length: rows }, (_, i) => 
@@ -21,83 +19,92 @@ export default function SeatMapModal({ seats, selectedSeats, onSeatToggle }) {
     return 'available';
   };
 
-  const getSeatColor = (status) => {
+  const getSeatStyles = (status) => {
     if (status === 'selected')
-      return 'bg-green-500 hover:bg-green-600 cursor-pointer';
+      return 'bg-brand text-white border-brand shadow-lg shadow-brand/20';
     if (status === 'booked')
-      return 'bg-gray-600 cursor-not-allowed opacity-50';
-    return 'bg-gray-400 hover:bg-yellow-400 cursor-pointer';
+      return 'bg-white/5 text-white/10 border-white/5 cursor-not-allowed';
+    return 'bg-white/10 text-white/40 border-white/10 hover:border-brand hover:text-brand cursor-pointer';
   };
 
   return (
-    <div className="bg-gray-800 rounded-lg p-8">
+    <div className="bg-surface-elevated/50 border border-white/5 rounded-[3rem] p-10 lg:p-16">
       {/* Screen */}
-      <div className="mb-12">
-        <div className="bg-gradient-to-b from-transparent to-red-600 h-16 rounded-full flex items-center justify-center">
-          <p className="text-white font-bold text-lg">MÀN CHIẾU</p>
+      <div className="relative mb-24 perspective-1000">
+        <div className="w-full h-1 bg-brand/20 rounded-full blur-sm" />
+        <div 
+          className="w-[80%] mx-auto h-2 bg-gradient-to-b from-brand to-transparent rounded-[50%] opacity-50 blur-xl" 
+          style={{ transform: 'rotateX(45deg)' }}
+        />
+        <div className="absolute top-8 left-1/2 -translate-x-1/2 text-center">
+          <p className="text-[10px] font-bold text-white/20 uppercase tracking-[0.5em] mb-2">Màn Hình Chiếu</p>
+          <div className="w-64 h-0.5 bg-gradient-to-r from-transparent via-white/20 to-transparent" />
         </div>
       </div>
 
       {/* Seat Grid */}
-      <div className="flex flex-col items-center gap-2 mb-8">
+      <div className="flex flex-col items-center gap-4 mb-16 overflow-x-auto pb-4">
         {seatGrid.map((row, rowIdx) => (
-          <div key={rowIdx} className="flex gap-2 items-center">
+          <div key={rowIdx} className="flex gap-4 items-center min-w-max">
             {/* Row Label */}
-            <div className="w-8 text-right">
-              <span className="text-gray-400 text-sm font-semibold">
+            <div className="w-10 text-right">
+              <span className="text-white/20 text-xs font-bold font-mono">
                 {String.fromCharCode(65 + rowIdx)}
               </span>
             </div>
 
             {/* Seats */}
-            <div className="flex gap-2">
+            <div className="flex gap-3">
               {row.map((seat) => {
                 const status = getSeatStatus(seat.id);
                 return (
-                  <button
+                  <motion.button
                     key={seat.id}
-                    onClick={() =>
-                      status !== 'booked' && onSeatToggle(seat.id)
-                    }
-                    onMouseEnter={() => setHoveredSeat(seat.id)}
-                    onMouseLeave={() => setHoveredSeat(null)}
+                    whileHover={status !== 'booked' ? { y: -2, scale: 1.1 } : {}}
+                    whileTap={status !== 'booked' ? { scale: 0.95 } : {}}
+                    onClick={() => status !== 'booked' && onSeatToggle(seat.id)}
                     disabled={status === 'booked'}
-                    className={`w-8 h-8 rounded transition ${getSeatColor(
-                      status
-                    )} flex items-center justify-center text-xs font-bold ${
-                      hoveredSeat === seat.id ? 'ring-2 ring-white' : ''
-                    }`}
-                    title={seat.id}
+                    className={`w-9 h-9 rounded-xl border text-[10px] font-bold font-mono transition-all flex items-center justify-center ${getSeatStyles(status)}`}
                   >
-                    {status === 'selected' && (
-                      <svg className="w-4 h-4" fill="white" viewBox="0 0 20 20">
-                        <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                      </svg>
+                    {status === 'selected' ? (
+                      <Check size={16} weight="bold" />
+                    ) : (
+                      seat.id
                     )}
-                  </button>
+                  </motion.button>
                 );
               })}
+            </div>
+
+            {/* Row Label Right */}
+            <div className="w-10 text-left">
+              <span className="text-white/20 text-xs font-bold font-mono">
+                {String.fromCharCode(65 + rowIdx)}
+              </span>
             </div>
           </div>
         ))}
       </div>
 
       {/* Legend */}
-      <div className="bg-gray-700 rounded-lg p-4">
-        <div className="grid grid-cols-3 gap-6">
-          <div className="flex items-center gap-2">
-            <div className="w-6 h-6 bg-gray-400 rounded"></div>
-            <span className="text-gray-300 text-sm">Ghế Trống</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <div className="w-6 h-6 bg-green-500 rounded"></div>
-            <span className="text-gray-300 text-sm">Ghế Được Chọn</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <div className="w-6 h-6 bg-gray-600 rounded opacity-50"></div>
-            <span className="text-gray-300 text-sm">Ghế Đã Đặt</span>
-          </div>
+      <div className="flex flex-wrap justify-center items-center gap-10 py-8 border-t border-white/5">
+        <div className="flex items-center gap-3">
+          <div className="w-6 h-6 rounded-lg bg-white/10 border border-white/10"></div>
+          <span className="text-white/40 text-xs font-bold uppercase tracking-widest">Ghế Trống</span>
         </div>
+        <div className="flex items-center gap-3">
+          <div className="w-6 h-6 rounded-lg bg-brand border border-brand shadow-lg shadow-brand/20"></div>
+          <span className="text-white/40 text-xs font-bold uppercase tracking-widest">Ghế Đang Chọn</span>
+        </div>
+        <div className="flex items-center gap-3">
+          <div className="w-6 h-6 rounded-lg bg-white/5 border border-white/5"></div>
+          <span className="text-white/40 text-xs font-bold uppercase tracking-widest">Ghế Đã Đặt</span>
+        </div>
+      </div>
+
+      <div className="mt-8 flex items-center justify-center gap-2 text-white/20">
+        <Info size={16} weight="bold" />
+        <p className="text-[10px] font-bold uppercase tracking-widest">Nhấp vào ghế để chọn hoặc hủy chọn</p>
       </div>
     </div>
   );

@@ -13,9 +13,9 @@ import './App.css';
 function App() {
   return (
     <Router>
-      <div className="min-h-screen flex flex-col bg-gray-900">
+      <div className="min-h-screen flex flex-col">
         <Header />
-        <main className="flex-grow">
+        <main className="flex-grow pt-20">
           <Routes>
             <Route path="/" element={<Homepage />} />
             <Route path="/movies" element={<MoviesPage />} />

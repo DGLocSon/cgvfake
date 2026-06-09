@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { Mail, Lock, AlertCircle } from 'lucide-react';
+import { Envelope, Lock, WarningCircle, ArrowLeft, Ticket } from '@phosphor-icons/react';
 import { authAPI } from '../services/api';
+import { motion, AnimatePresence } from 'motion/react';
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -33,120 +34,126 @@ export default function LoginPage() {
 
       navigate('/');
     } catch (err) {
-      setError(err.response?.data?.message || 'Lỗi đăng nhập');
+      setError(err.response?.data?.message || 'Lỗi đăng nhập. Vui lòng kiểm tra lại thông tin.');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="bg-gray-900 min-h-screen flex items-center justify-center py-12 px-4">
-      <div className="w-full max-w-md">
-        {/* Card */}
-        <div className="bg-gray-800 rounded-lg shadow-2xl p-8">
-          {/* Logo */}
-          <div className="text-center mb-8">
-            <div className="inline-block w-16 h-16 bg-red-600 rounded-full flex items-center justify-center mb-4">
-              <span className="text-white text-2xl font-bold">CGV</span>
-            </div>
-            <h1 className="text-3xl font-bold text-white">Đăng Nhập</h1>
-            <p className="text-gray-400 mt-2">Chào mừng quay trở lại</p>
+    <div className="bg-surface min-h-screen relative flex items-center justify-center py-20 px-6 overflow-hidden">
+      {/* Background Decor */}
+      <div className="absolute inset-0 z-0">
+        <img 
+          src="/src/assets/img/Oppenheimer.jpg" 
+          className="w-full h-full object-cover opacity-20 blur-xl scale-110" 
+          alt="Background" 
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-surface via-surface/80 to-surface" />
+      </div>
+
+      <div className="w-full max-w-md relative z-10">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="bg-surface-elevated/60 backdrop-blur-2xl border border-white/10 rounded-[3rem] p-10 lg:p-12 shadow-2xl"
+        >
+          {/* Logo & Header */}
+          <div className="text-center mb-10">
+            <Link to="/" className="inline-flex items-center gap-3 mb-8 group">
+              <div className="w-12 h-12 bg-brand rounded-2xl flex items-center justify-center shadow-lg shadow-brand/20 group-hover:scale-105 transition-transform">
+                <Ticket size={28} weight="fill" className="text-white" />
+              </div>
+            </Link>
+            <h1 className="text-3xl font-display font-bold text-white tracking-tight">Chào Mừng Trở Lại</h1>
+            <p className="text-white/40 mt-2 text-sm">Đăng nhập để tiếp tục trải nghiệm điện ảnh</p>
           </div>
 
           {/* Error Message */}
-          {error && (
-            <div className="bg-red-600 bg-opacity-20 border border-red-600 rounded-lg p-4 mb-6 flex items-center gap-3">
-              <AlertCircle size={20} className="text-red-500" />
-              <p className="text-red-400 text-sm">{error}</p>
-            </div>
-          )}
+          <AnimatePresence>
+            {error && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                className="bg-brand/10 border border-brand/20 rounded-2xl p-4 mb-8 flex items-start gap-3 overflow-hidden"
+              >
+                <WarningCircle size={20} weight="fill" className="text-brand shrink-0 mt-0.5" />
+                <p className="text-brand text-xs font-bold leading-relaxed uppercase tracking-wider">{error}</p>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           {/* Form */}
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {/* Email Input */}
-            <div>
-              <label className="block text-gray-300 text-sm font-semibold mb-2">
-                Email
-              </label>
-              <div className="relative">
-                <Mail size={20} className="absolute left-3 top-3 text-gray-500" />
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <div className="space-y-2">
+              <label className="text-[10px] font-bold text-white/30 uppercase tracking-[0.2em] ml-2">Email</label>
+              <div className="relative group">
+                <Envelope size={20} className="absolute left-5 top-1/2 -translate-y-1/2 text-white/20 group-focus-within:text-brand transition-colors" />
                 <input
                   type="email"
                   name="email"
                   value={formData.email}
                   onChange={handleChange}
-                  placeholder="your@email.com"
-                  className="w-full bg-gray-700 border border-gray-600 rounded-lg py-3 pl-10 pr-4 text-white placeholder-gray-500 focus:border-red-500 focus:outline-none transition"
+                  placeholder="name@example.com"
+                  className="w-full bg-white/5 border border-white/10 rounded-2xl py-4 pl-14 pr-6 text-sm text-white focus:border-brand focus:ring-1 focus:ring-brand outline-none transition-all placeholder:text-white/10"
                   required
                 />
               </div>
             </div>
 
-            {/* Password Input */}
-            <div>
-              <label className="block text-gray-300 text-sm font-semibold mb-2">
-                Mật Khẩu
-              </label>
-              <div className="relative">
-                <Lock size={20} className="absolute left-3 top-3 text-gray-500" />
+            <div className="space-y-2">
+              <div className="flex justify-between items-center ml-2">
+                <label className="text-[10px] font-bold text-white/30 uppercase tracking-[0.2em]">Mật Khẩu</label>
+                <a href="#" className="text-[10px] font-bold text-brand uppercase tracking-widest hover:text-brand-dark transition-colors">Quên mật khẩu?</a>
+              </div>
+              <div className="relative group">
+                <Lock size={20} className="absolute left-5 top-1/2 -translate-y-1/2 text-white/20 group-focus-within:text-brand transition-colors" />
                 <input
                   type="password"
                   name="password"
                   value={formData.password}
                   onChange={handleChange}
                   placeholder="••••••••"
-                  className="w-full bg-gray-700 border border-gray-600 rounded-lg py-3 pl-10 pr-4 text-white placeholder-gray-500 focus:border-red-500 focus:outline-none transition"
+                  className="w-full bg-white/5 border border-white/10 rounded-2xl py-4 pl-14 pr-6 text-sm text-white focus:border-brand focus:ring-1 focus:ring-brand outline-none transition-all placeholder:text-white/10"
                   required
                 />
               </div>
             </div>
 
-            {/* Remember & Forgot */}
-            <div className="flex justify-between text-sm">
-              <label className="flex items-center gap-2 text-gray-400 cursor-pointer">
-                <input type="checkbox" className="rounded" />
-                Ghi nhớ mật khẩu
-              </label>
-              <a href="#" className="text-red-500 hover:text-red-400 transition">
-                Quên mật khẩu?
-              </a>
-            </div>
-
-            {/* Submit Button */}
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed"
+              className={`w-full py-4 rounded-2xl font-bold text-sm tracking-widest uppercase transition-all shadow-xl flex items-center justify-center gap-3 active:scale-95 ${
+                loading 
+                  ? 'bg-white/5 text-white/20 cursor-not-allowed' 
+                  : 'bg-brand text-white shadow-brand/20 hover:bg-brand-dark'
+              }`}
             >
-              {loading ? 'Đang Đăng Nhập...' : 'Đăng Nhập'}
+              {loading ? (
+                <div className="w-5 h-5 border-2 border-white/20 border-t-white rounded-full animate-spin" />
+              ) : (
+                'ĐĂNG NHẬP'
+              )}
             </button>
           </form>
 
-          {/* Divider */}
-          <div className="flex items-center gap-3 my-6">
-            <div className="flex-1 border-t border-gray-600"></div>
-            <span className="text-gray-400 text-sm">HOẶC</span>
-            <div className="flex-1 border-t border-gray-600"></div>
+          {/* Footer */}
+          <div className="mt-10 text-center">
+            <p className="text-white/40 text-sm">
+              Chưa có tài khoản?{' '}
+              <Link to="/register" className="text-brand font-bold hover:underline underline-offset-4">
+                Đăng ký ngay
+              </Link>
+            </p>
           </div>
+        </motion.div>
 
-          {/* Social Login */}
-          <div className="grid grid-cols-2 gap-4 mb-6">
-            <button className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 rounded-lg transition">
-              Facebook
-            </button>
-            <button className="bg-gray-700 hover:bg-gray-600 text-white font-semibold py-2 rounded-lg transition">
-              Google
-            </button>
-          </div>
-
-          {/* Signup Link */}
-          <p className="text-center text-gray-400">
-            Chưa có tài khoản?{' '}
-            <Link to="/register" className="text-red-500 font-semibold hover:text-red-400 transition">
-              Đăng Ký Ngay
-            </Link>
-          </p>
-        </div>
+        {/* Back Link */}
+        <Link to="/" className="mt-8 flex items-center justify-center gap-2 text-white/40 hover:text-white transition-colors text-xs font-bold uppercase tracking-widest group">
+          <ArrowLeft size={16} weight="bold" className="group-hover:-translate-x-1 transition-transform" />
+          QUAY LẠI TRANG CHỦ
+        </Link>
       </div>
     </div>
   );
