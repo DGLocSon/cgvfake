@@ -14,7 +14,7 @@
 - ✅ Tạo API mới cho genres: `/api/genres`
 - ✅ Tạo API mới cho countries: `/api/countries`
 
-### 2. **Frontend Updates**
+### 2. **frontend Updates**
 - ✅ Thêm API methods cho `getMoviesByGenre()` và `getMoviesByCountry()`
 - ✅ Thêm `genreAPI` và `countryAPI` services
 - ✅ Cập nhật **MoviesPage** với:
@@ -53,15 +53,15 @@ node index.js
 
 Backend sẽ chạy tại: `http://localhost:3000`
 
-### **Bước 3: Khởi Động Frontend**
+### **Bước 3: Khởi Động frontend**
 
 ```bash
-cd Frontend
+cd frontend
 npm install  # Nếu chưa install dependencies
 npm run dev
 ```
 
-Frontend sẽ chạy tại: `http://localhost:5173` hoặc port khác
+frontend sẽ chạy tại: `http://localhost:5173` hoặc port khác
 
 ## 🧪 Test API
 
@@ -215,7 +215,7 @@ Response:
 | 9 | Parasite | Tâm Lý, Kinh Dị | Hàn Quốc | 2019 |
 | 10 | Shang-Chi | Hành Động, Viễn Tưởng | Mỹ | 2021 |
 
-## 📱 Kiểm Tra Frontend
+## 📱 Kiểm Tra frontend
 
 ### **Trang Chủ (Homepage)**
 - Sẽ hiển thị phim đang chiếu với genres và countries dưới tên phim
