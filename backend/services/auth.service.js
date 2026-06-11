@@ -2,73 +2,78 @@ const prisma = require('../common/prisma/prisma.js');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const { AppError, ErrorList } = require('../common/errorlist/error.js');
+const { signAccessToken, signRefreshToken, verifyAccessToken, verifyRefreshToken, } = require( "../common/helpers/jwt.helper.js");
+const crypto = require( "crypto");
 
-const register = async (userData) => {
-    const { username, email, password } = userData;
+const register = async (req) => {
+    const { username, email, password } = req.body;
+    console.log(username, email, password);
 
-    const existingUser = await prisma.users.findFirst({
-        where: {
-            OR: [
-                { email: email },
-                { username: username }
-            ]
-        }
+    const existingUser = await prisma.users.findUnique({
+      where: {
+        email: email,
+      },
     });
+
+    const hashPassword = bcrypt.hashSync(password, 10);
+
 
     if (existingUser) {
-        throw new AppError({
-            status: 409,
-            code: 'USER_EXISTS',
-            message: 'Tên đăng nhập hoặc Email đã được sử dụng.'
-        });
+      throw new BadRequestError(`Người dùng đã tồn tại, vui lòng đăng nhập`);
     }
-
-    const saltRounds = 10;
-    const hashedPassword = await bcrypt.hash(password, saltRounds);
 
     const newUser = await prisma.users.create({
-        data: {
-            username,
-            email,
-            password: hashedPassword,
-            role: 'user'
-        }
+      data: {
+        email: email,
+        password: hashPassword,
+        username: username,
+      },
     });
 
-    delete newUser.password;
-    return newUser;
+    return true;
 };
+//laays infor user
+const getInfo = async (req) =>{
+    return req.user;
+};
+//dang nhap
+const login = async (req) => {
+    const { email, password } = req.body;
+    console.log(email, password);
 
-const login = async (email, password) => {
-    const user = await prisma.users.findUnique({
-        where: { email: email }
+    const existingUser = await prisma.users.findUnique({
+      where: {
+        email: email,
+      },
+      omit: {
+        password: false,
+      },
     });
 
-    if (!user) {
-        throw new AppError(ErrorList.USER_NOT_FOUND);
+    if (!existingUser) {
+      throw new BadRequestError(`Người dùng không tồn tại, vui lòng đăng ký`);
     }
 
-    const isPasswordValid = await bcrypt.compare(password, user.password);
+    const isPasswordValid = bcrypt.compareSync(password, existingUser.password); //true
+
     if (!isPasswordValid) {
-        throw new AppError({
-            status: 401,
-            code: 'INVALID_CREDENTIALS',
-            message: 'Mật khẩu không chính xác.'
-        });
+      throw new BadRequestError(
+        `Thông tin người dùng không đúng, vui lòng thử lại`,
+      );
     }
 
     const payload = {
-        userId: user.id,
-        role: user.role
-    };
-    
-    const token = jwt.sign(payload, process.env.SECRET_KEY, { expiresIn: '1d' });
+      userId: existingUser.id,
+      email: existingUser.email,
 
-    delete user.password;
+    }
+    const accessToken = signAccessToken(payload);
+    
+    const refreshToken = signRefreshToken(payload);
     return {
-        user,
-        token
+      accessToken,
+      refreshToken,
     };
 };
 
-module.exports = { register, login };
+module.exports = { register, login, getInfo };
