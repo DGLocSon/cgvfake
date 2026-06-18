@@ -1,12 +1,13 @@
+const { statusCodes } = require('../common/helpers/status-code.helper.js');
 const seatService = require('../services/seat.service.js');
-const { AppError, ErrorList } = require('../common/errorlist/error.js');
+
 
 const getSeatMap = async (req, res) => {
     try {
         const { showtimeId } = req.params;
         
         if (!showtimeId) {
-            throw new AppError(ErrorList.MISSING_PARAMETERS);
+            throw new BadRequestError(statusCodes.BAD_REQUEST);
         }
 
         const data = await seatService.getSeatMap(showtimeId);

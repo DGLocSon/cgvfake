@@ -1,5 +1,6 @@
 const prisma = require('../common/prisma/prisma.js');
-const { AppError, ErrorList } = require('../common/errorlist/error.js');
+const { BadRequestError } = require('../common/helpers/exception.helper.js');
+const { statusCodes } = require('../common/helpers/status-code.helper.js');
 const bookTickets = async (userId, showtimeId, seatIds, selectedServices = []) => {
     const showtime = await prisma.room_detail.findUnique({
         where: { id: parseInt(showtimeId) },
@@ -20,7 +21,7 @@ const bookTickets = async (userId, showtimeId, seatIds, selectedServices = []) =
     });
 
     if (existingBookings.length > 0) {
-        throw new AppError(ErrorList.SEAT_ALREADY_BOOKED);
+        throw new BadRequestError(statusCodes.BAD_REQUEST );
     }
 
     const ticketPrice = showtime.movies.ticket_price;

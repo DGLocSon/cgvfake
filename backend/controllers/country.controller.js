@@ -1,5 +1,7 @@
+const { BadRequestError } = require('../common/helpers/exception.helper.js');
+const { statusCodes } = require('../common/helpers/status-code.helper.js');
 const countryService = require('../services/country.service.js');
-const { AppError, ErrorList } = require('../common/errorlist/error.js');
+
 
 const getCountries = async (req, res) => {
     try {
@@ -27,7 +29,7 @@ const createCountry = async (req, res) => {
     try {
         const { name } = req.body;
         if (!name) {
-            throw new AppError(ErrorList.INVALID_INPUT);
+            throw new BadRequestError(statusCodes.BAD_REQUEST);
         }
         const newCountry = await countryService.createCountry({ name });
         res.status(201).json({ message: "Thêm quốc gia thành công!", data: newCountry });

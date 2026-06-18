@@ -1,12 +1,14 @@
+const { BadRequestError } = require('../common/helpers/exception.helper.js');
+const { statusCodes } = require('../common/helpers/status-code.helper.js');
 const movieService = require('../services/movie.service.js');
-const { AppError, ErrorList } = require('../common/errorlist/error.js');
+
 
 const getMovies = async (req, res) => {
     try {
         const page = parseInt(req.query.page) || 1;
         const limit = parseInt(req.query.limit) || 10;
         if (page < 1 || limit < 1) {
-            throw new AppError(ErrorList.INVALID_INPUT);
+            throw new BadRequestError(statusCodes.BAD_REQUEST);
         }
         const result = await movieService.getAllMovies(page, limit);
         res.status(200).json(result);
@@ -33,7 +35,7 @@ const createMovie = async (req, res) => {
     try {
         const { title, thumbnail, video_path, description, release_year, status, language, duration, ticket_price } = req.body;
         if (!title) {
-            throw new AppError(ErrorList.INVALID_INPUT);
+            throw new BadRequestError(statusCodes.BAD_REQUEST);
         }
 
         const newMovie = await movieService.createMovie({
@@ -81,7 +83,7 @@ const getMoviesByGenre = async (req, res) => {
         const limit = parseInt(req.query.limit) || 10;
         
         if (page < 1 || limit < 1) {
-            throw new AppError(ErrorList.INVALID_INPUT);
+            throw new BadRequestError(statusCodes.BAD_GATEWAY);
         }
 
         const result = await movieService.getMoviesByGenre(genreId, page, limit);
@@ -98,7 +100,7 @@ const getMoviesByCountry = async (req, res) => {
         const limit = parseInt(req.query.limit) || 10;
         
         if (page < 1 || limit < 1) {
-            throw new AppError(ErrorList.INVALID_INPUT);
+            throw new BadRequestError(statusCodes.BAD_REQUEST);
         }
 
         const result = await movieService.getMoviesByCountry(countryId, page, limit);

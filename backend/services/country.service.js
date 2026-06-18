@@ -1,5 +1,6 @@
+const { BadRequestError } = require('../common/helpers/exception.helper.js');
+const { statusCodes } = require('../common/helpers/status-code.helper.js');
 const prisma = require('../common/prisma/prisma.js');
-const { AppError, ErrorList } = require('../common/errorlist/error.js');
 const getAllCountries = async () => {
     const countries = await prisma.countries.findMany({
         orderBy: { name: 'asc' }
@@ -13,7 +14,7 @@ const getCountryById = async (id) => {
     });
     
     if (!country) {
-        throw new AppError(ErrorList.INVALID_INPUT);
+        throw new BadRequestError(statusCodes.METHOD_NOT_ALLOWED);
     }
     return country;
 };

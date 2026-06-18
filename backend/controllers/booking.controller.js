@@ -1,5 +1,6 @@
 const bookingService = require('../services/booking.service.js');
-const { AppError, ErrorList } = require('../common/errorlist/error.js');
+const { BadRequestError } = require('../common/helpers/exception.helper.js');
+const { statusCodes } = require('../common/helpers/status-code.helper.js');
 
 const createBooking = async (req, res) => {
     try {
@@ -7,7 +8,7 @@ const createBooking = async (req, res) => {
         
         const { showtimeId, seatIds, services } = req.body;
         if (!showtimeId || !seatIds || !Array.isArray(seatIds) || seatIds.length === 0) {
-            throw new AppError(ErrorList.INVALID_INPUT);
+            throw new BadRequestError(statusCodes.BAD_REQUEST);
         }
         const order = await bookingService.bookTickets(userId, showtimeId, seatIds, services);
 

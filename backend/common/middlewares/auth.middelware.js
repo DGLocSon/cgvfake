@@ -1,5 +1,5 @@
 const jwt = require('jsonwebtoken');
-const { AppError, ErrorList } = require('../errorlist/error.js');
+const { UnauthorizedError } = require('../helpers/exception.helper.js');
 
 const verifyToken = (req, res, next) => {
     try {
@@ -7,7 +7,7 @@ const verifyToken = (req, res, next) => {
         const token = authHeader && authHeader.split(' ')[1];
 
         if (!token) {
-            throw new AppError(ErrorList.UNAUTHORIZED);
+            throw new UnauthorizedError();
         }
 
         const decoded = jwt.verify(token, process.env.SECRET_KEY);

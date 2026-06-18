@@ -1,5 +1,7 @@
+const { BadRequestError } = require("../common/helpers/exception.helper");
+const { statusCodes } = require("../common/helpers/status-code.helper");
 const roomService = require("../services/room.service");
-const { AppError, ErrorList } = require("../common/errorlist/error");
+
 
 const getRooms = async (req, res) => {
   try {
@@ -7,7 +9,7 @@ const getRooms = async (req, res) => {
     const limit = parseInt(req.query.limit) || 10;
 
     if (page < 1 || limit < 1) {
-      throw new AppError(ErrorList.INVALID_INPUT);
+      throw new BadRequestError(statusCodes.BAD_REQUEST);
     }
 
     const result = await roomService.getAllRooms(page, limit);

@@ -1,5 +1,7 @@
+const { BadRequestError } = require('../common/helpers/exception.helper.js');
+const { statusCodes } = require('../common/helpers/status-code.helper.js');
 const genreService = require('../services/genre.service.js');
-const { AppError, ErrorList } = require('../common/errorlist/error.js');
+
 
 const getGenres = async (req, res) => {
     try {
@@ -27,7 +29,7 @@ const createGenre = async (req, res) => {
     try {
         const { name } = req.body;
         if (!name) {
-            throw new AppError(ErrorList.INVALID_INPUT);
+            throw new BadRequestError(statusCodes.BAD_REQUEST);
         }
         const newGenre = await genreService.createGenre({ name });
         res.status(201).json({ message: "Thêm thể loại thành công!", data: newGenre });

@@ -1,10 +1,11 @@
 const showtimeService = require('../services/showtime.service.js');
-const { AppError, ErrorList } = require('../common/errorlist/error.js');
+const { BadRequestError } = require('../common/helpers/exception.helper.js');
+const { statusCodes } = require('../common/helpers/status-code.helper.js');
 
 const getShowtimesByMovie = async (req, res) => {
     try {
         const { movieId } = req.params;
-        if (!movieId) throw new AppError(ErrorList.MISSING_PARAMETERS);
+        if (!movieId) throw new BadRequestError(statusCodes.BAD_REQUEST);
 
         const data = await showtimeService.getShowtimesByMovie(movieId);
         res.status(200).json({ message: "Lấy danh sách suất chiếu thành công", data });
@@ -18,7 +19,7 @@ const createShowtime = async (req, res) => {
         const { movie_id, room_id, date, time } = req.body;
         
         if (!movie_id || !room_id || !date || !time) {
-            throw new AppError(ErrorList.MISSING_PARAMETERS);
+            throw new BadRequestError(statusCodes.BAD_REQUEST);
         }
 
         const data = await showtimeService.createShowtime({ movie_id, room_id, date, time });

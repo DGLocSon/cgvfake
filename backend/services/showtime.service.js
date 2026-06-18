@@ -1,5 +1,6 @@
 const prisma = require('../common/prisma/prisma.js');
-const { AppError, ErrorList } = require('../common/errorlist/error.js');
+const { BadRequestError } = require('../common/helpers/exception.helper.js');
+const { statusCodes } = require('../common/helpers/status-code.helper.js');
 
 const getShowtimesByMovie = async (movieId) => {
     const today = new Date();
@@ -59,9 +60,7 @@ const createShowtime = async (data) => {
     });
 
     if (existingShowtime) {
-        throw new AppError({ 
-            status: 409, 
-            code: 'SHOWTIME_CONFLICT', 
+        throw new BadRequestError(statusCodes.CONFLICT,{ 
             message: 'Phòng chiếu này đã có lịch vào khung giờ trên.' 
         });
     }

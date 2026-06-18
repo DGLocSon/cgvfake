@@ -1,9 +1,9 @@
 const prisma = require('../common/prisma/prisma.js');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
-const { AppError, ErrorList } = require('../common/errorlist/error.js');
 const { signAccessToken, signRefreshToken, verifyAccessToken, verifyRefreshToken, } = require( "../common/helpers/jwt.helper.js");
 const crypto = require( "crypto");
+const { BadRequestError } = require('../common/helpers/exception.helper.js');
 
 const register = async (req) => {
     const { username, email, password } = req.body;

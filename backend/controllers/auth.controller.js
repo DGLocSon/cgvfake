@@ -1,5 +1,6 @@
+const { BadRequestError } = require('../common/helpers/exception.helper.js');
+const { statusCodes } = require('../common/helpers/status-code.helper.js');
 const authService = require('../services/auth.service.js');
-const { AppError, ErrorList } = require('../common/errorlist/error.js');
 
 const COOKIE_OPTIONS = {
   httpOnly: true,
@@ -12,7 +13,7 @@ const COOKIE_OPTIONS = {
 const register = async (req, res, next) => {
     const { username, email, password } = req.body;
     if (!username || !email || !password) {
-        throw new AppError(ErrorList.MISSING_PARAMETERS);
+        throw new BadRequestError(statusCodes.BAD_REQUEST);
     }
     const result = await authService.register(req);
     res.status(200).json("Đăng ký thành công!");
@@ -21,12 +22,12 @@ const register = async (req, res, next) => {
 const login = async (req, res, next) =>{
     const { email, password } = req.body;
     if (!email || !password) {
-        throw new AppError(ErrorList.MISSING_PARAMETERS);
+        throw new BadRequestError(statusCodes.BAD_REQUEST);
     }
     const {accessToken, refreshToken} = await authService.login(req);
     res.cookie("refreshToken", refreshToken, COOKIE_OPTIONS);
     res.cookie("accessToken", accessToken, COOKIE_OPTIONS);
-    res.status(200).json("Đăng nhập thành công!, accessToken: "+ accessToken);
+    res.status(200).json({message: "Đăng nhập thành công!",accessToken: accessToken});
 };
 const getInfo = async (req, res, next) => {
     const result = await authService.getInfo(req);

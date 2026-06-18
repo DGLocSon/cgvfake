@@ -1,12 +1,13 @@
 const prisma = require('../common/prisma/prisma.js');
-const { AppError, ErrorList } = require('../common/errorlist/error.js');
+const { BadRequestError } = require('../common/helpers/exception.helper.js');
+const { statusCodes } = require('../common/helpers/status-code.helper.js');
 const getSeatMap = async (showtimeId) => {
     const showtime = await prisma.room_detail.findUnique({
         where: { id: parseInt(showtimeId) }
     });
 
     if (!showtime) {
-        throw new AppError(ErrorList.SHOWTIME_NOT_FOUND);
+        throw new BadRequestError(statusCodes.NOT_FOUND);
     }
     const allSeats = await prisma.seats.findMany({
         where: { room_id: showtime.room_id },

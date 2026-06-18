@@ -1,5 +1,6 @@
 const prisma = require('../common/prisma/prisma.js');
-const { AppError, ErrorList } = require('../common/errorlist/error.js');
+const { BadRequestError } = require('../common/helpers/exception.helper.js');
+const { statusCodes } = require('../common/helpers/status-code.helper.js');
 const getAllRooms = async (page = 1, limit = 10) => {
     const skip = (page - 1) * limit;
 
@@ -36,7 +37,7 @@ const getRoomById = async (id) => {
     });
 
     if (!room) {
-        throw new AppError(ErrorList.ROOM_NOT_FOUND);
+        throw new BadRequestError(statusCodes.NOT_FOUND);
     }
 
     return room;
