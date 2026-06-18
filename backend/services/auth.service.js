@@ -70,7 +70,11 @@ const login = async (req) => {
     const accessToken = signAccessToken(payload);
     
     const refreshToken = signRefreshToken(payload);
+    const user = existingUser;
+    const token = accessToken;
     return {
+      user,
+      token,
       accessToken,
       refreshToken,
     };
