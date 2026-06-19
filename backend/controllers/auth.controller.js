@@ -24,10 +24,21 @@ const login = async (req, res, next) =>{
     if (!email || !password) {
         throw new BadRequestError(statusCodes.BAD_REQUEST);
     }
-    const {accessToken, refreshToken} = await authService.login(req);
+    const {accessToken, refreshToken, user} = await authService.login(req);
     res.cookie("refreshToken", refreshToken, COOKIE_OPTIONS);
     res.cookie("accessToken", accessToken, COOKIE_OPTIONS);
-    res.status(200).json({message: "Đăng nhập thành công!",token: accessToken});
+    res.status(200).json({
+        message: "Đăng nhập thành công!",
+        data: {
+            token: accessToken,
+            user: {
+                id: user.id,
+                username: user.username,
+                email: user.email,
+                role: user.role || 'user'
+            }
+        }
+    });
 };
 const getInfo = async (req, res, next) => {
     const result = await authService.getInfo(req);
