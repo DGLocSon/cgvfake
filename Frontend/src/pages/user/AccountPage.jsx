@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { User, Envelope, Phone, SignOut, Ticket, PencilSimple, Clock, CalendarBlank, MapPin, ArrowRight } from '@phosphor-icons/react';
 import { motion } from 'motion/react';
+import { bookingAPI } from '../../services/api';
 
 export default function AccountPage() {
   const navigate = useNavigate();
@@ -9,15 +10,25 @@ export default function AccountPage() {
     const userData = localStorage.getItem('user');
     return userData ? JSON.parse(userData) : null;
   });
-  const [bookings] = useState([
-    { id: 1, movie: 'Deadpool & Wolverine', date: '12.06.2024', time: '20:30', room: 'RAP 01', seats: 'G12, G13', price: 200000, status: 'Completed' },
-    { id: 2, movie: 'Inside Out 2', date: '05.06.2024', time: '14:30', room: 'RAP 05', seats: 'H08', price: 100000, status: 'Completed' },
-  ]);
+  const [bookings, setBookings] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (!user) {
       navigate('/login');
+      return;
     }
+    const fetchBookings = async () => {
+      try {
+        const res = await bookingAPI.getMyBookings();
+        setBookings(res.data.data || []);
+      } catch (e) {
+        console.error('Failed to load bookings', e);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchBookings();
   }, [user, navigate]);
 
   const handleLogout = () => {
@@ -29,6 +40,12 @@ export default function AccountPage() {
 
   const formatPrice = (price) => {
     return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(price);
+  };
+
+  const formatDate = (dateStr) => {
+    if (!dateStr) return '';
+    const [year, month, day] = dateStr.split('-');
+    return `${day}.${month}.${year}`;
   };
 
   if (!user) {
@@ -140,56 +157,74 @@ export default function AccountPage() {
                 </Link>
               </div>
 
-              <div className="space-y-6">
-                {bookings.map((booking, i) => (
-                  <motion.div
-                    key={booking.id}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.4 + (i * 0.1) }}
-                    className="group p-8 rounded-[2.5rem] bg-surface-elevated/50 border border-white/5 hover:border-white/10 transition-all flex flex-col md:flex-row gap-8 items-center"
-                  >
-                    <div className="w-full md:w-32 aspect-[3/4] rounded-2xl overflow-hidden shrink-0 shadow-2xl">
-                      <img src="/src/assets/img/Deadpool & Wolverine.jpg" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" alt="Movie" />
-                    </div>
-                    
-                    <div className="flex-grow space-y-4 text-center md:text-left">
-                      <div>
-                        <h3 className="text-xl font-display font-bold text-white mb-1">{booking.movie}</h3>
-                        <p className="text-xs font-bold text-brand uppercase tracking-widest">{booking.status}</p>
+              {loading ? (
+                <div className="p-20 text-center">
+                  <div className="w-12 h-12 border-4 border-brand border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+                  <p className="text-white/20 font-bold uppercase tracking-[0.2em] text-xs">Đang tải dữ liệu...</p>
+                </div>
+              ) : bookings.length === 0 ? (
+                <div className="p-20 text-center rounded-[2rem] border border-dashed border-white/10">
+                  <Ticket size={48} weight="duotone" className="mx-auto text-white/20 mb-4" />
+                  <p className="text-white/40 font-medium">Bạn chưa có đặt vé nào!</p>
+                </div>
+              ) : (
+                <div className="space-y-6">
+                  {bookings.map((booking, i) => (
+                    <motion.div
+                      key={booking.id}
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.4 + (i * 0.1) }}
+                      className="group p-8 rounded-[2.5rem] bg-surface-elevated/50 border border-white/5 hover:border-white/10 transition-all flex flex-col md:flex-row gap-8 items-center"
+                    >
+                      <div className="w-full md:w-32 aspect-[3/4] rounded-2xl overflow-hidden shrink-0 shadow-2xl">
+                        {booking.movie?.thumbnail ? (
+                          <img src={`http://localhost:3000/${booking.movie.thumbnail}`} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" alt={booking.movie.title} />
+                        ) : (
+                          <div className="w-full h-full bg-white/10 flex items-center justify-center">
+                            <Ticket size={40} weight="duotone" className="text-white/20" />
+                          </div>
+                        )}
                       </div>
                       
-                      <div className="flex flex-wrap justify-center md:justify-start gap-6 text-white/40 text-xs font-bold uppercase tracking-wider">
-                        <div className="flex items-center gap-2">
-                          <CalendarBlank size={16} weight="bold" className="text-white/20" />
-                          {booking.date}
+                      <div className="flex-grow space-y-4 text-center md:text-left">
+                        <div>
+                          <h3 className="text-xl font-display font-bold text-white mb-1">{booking.movie?.title || 'Phim'}</h3>
+                          <p className="text-xs font-bold text-brand uppercase tracking-widest">{booking.status}</p>
                         </div>
-                        <div className="flex items-center gap-2">
-                          <Clock size={16} weight="bold" className="text-white/20" />
-                          {booking.time}
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <MapPin size={16} weight="bold" className="text-white/20" />
-                          {booking.room}
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <Ticket size={16} weight="bold" className="text-white/20" />
-                          {booking.seats}
+                        
+                        <div className="flex flex-wrap justify-center md:justify-start gap-6 text-white/40 text-xs font-bold uppercase tracking-wider">
+                          <div className="flex items-center gap-2">
+                            <CalendarBlank size={16} weight="bold" className="text-white/20" />
+                            {formatDate(booking.date)}
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Clock size={16} weight="bold" className="text-white/20" />
+                            {booking.time}
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <MapPin size={16} weight="bold" className="text-white/20" />
+                            {booking.room}
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Ticket size={16} weight="bold" className="text-white/20" />
+                            {booking.seats}
+                          </div>
                         </div>
                       </div>
-                    </div>
 
-                    <div className="shrink-0 text-center md:text-right">
-                      <p className="text-[10px] font-bold text-white/20 uppercase tracking-widest mb-1">Tổng tiền</p>
-                      <p className="text-white font-mono font-bold text-2xl mb-4">{formatPrice(booking.price)}</p>
-                      <button className="flex items-center gap-2 text-brand hover:text-brand-dark transition-colors text-xs font-bold uppercase tracking-widest group ml-auto">
-                        CHI TIẾT VÉ
-                        <ArrowRight size={16} weight="bold" className="group-hover:translate-x-1 transition-transform" />
-                      </button>
-                    </div>
-                  </motion.div>
-                ))}
-              </div>
+                      <div className="shrink-0 text-center md:text-right">
+                        <p className="text-[10px] font-bold text-white/20 uppercase tracking-widest mb-1">Tổng tiền</p>
+                        <p className="text-white font-mono font-bold text-2xl mb-4">{formatPrice(booking.price)}</p>
+                        <button className="flex items-center gap-2 text-brand hover:text-brand-dark transition-colors text-xs font-bold uppercase tracking-widest group ml-auto">
+                          CHI TIẾT VÉ
+                          <ArrowRight size={16} weight="bold" className="group-hover:translate-x-1 transition-transform" />
+                        </button>
+                      </div>
+                    </motion.div>
+                  ))}
+                </div>
+              )}
             </section>
           </div>
         </div>

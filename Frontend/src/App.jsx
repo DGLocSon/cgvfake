@@ -5,6 +5,8 @@ import Homepage from './pages/user/Homepage';
 import MoviesPage from './pages/user/MoviesPage';
 import MovieDetailPage from './pages/user/MovieDetailPage';
 import BookingPage from './pages/user/BookingPage';
+import BookingConfirmationPage from './pages/user/BookingConfirmationPage';
+import BookingSuccessPage from './pages/user/BookingSuccessPage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import AccountPage from './pages/user/AccountPage';
@@ -32,6 +34,8 @@ function AppContent() {
           <Route path="/movies" element={<MoviesPage />} />
           <Route path="/movie/:id" element={<MovieDetailPage />} />
           <Route path="/booking/:showtimeId" element={<BookingPage />} />
+          <Route path="/booking-confirmation" element={<BookingConfirmationPage />} />
+          <Route path="/booking-success" element={<BookingSuccessPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/account" element={<AccountPage />} />

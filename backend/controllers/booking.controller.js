@@ -25,4 +25,20 @@ const createBooking = async (req, res) => {
     }
 };
 
-module.exports = { createBooking };
+const getMyBookings = async (req, res) => {
+    try {
+        const userId = req.user.userId; 
+        const bookings = await bookingService.getBookingsByUser(userId);
+        res.status(200).json({
+            message: "Lấy lịch sử đặt vé thành công!",
+            data: bookings
+        });
+    } catch (error) {
+        res.status(error.status || 500).json({ 
+            code: error.code || 'INTERNAL_SERVER_ERROR', 
+            message: error.message 
+        });
+    }
+};
+
+module.exports = { createBooking, getMyBookings };

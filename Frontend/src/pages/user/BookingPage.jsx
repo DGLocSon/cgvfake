@@ -1,19 +1,23 @@
 import { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { ArrowLeft, Ticket, CreditCard, Info, MapPin } from '@phosphor-icons/react';
-import { seatAPI, bookingAPI } from '../../services/api';
+import { seatAPI, movieAPI } from '../../services/api';
 import SeatMapModal from '../../components/user/SeatMapModal';
 import { motion } from 'motion/react';
 
 export default function BookingPage() {
   const { showtimeId } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const { movie, showtime, date: selectedDate } = location.state || {};
+  
   const [seats, setSeats] = useState([]);
   const [selectedSeats, setSelectedSeats] = useState([]);
   const [loading, setLoading] = useState(true);
-
-  const SEAT_PRICE = 100000;
-  const totalPrice = selectedSeats.length * SEAT_PRICE; 
+  const [movieData, setMovieData] = useState(movie);
+  
+  const SEAT_PRICE = movie?.ticket_price || 50000;
+  const totalPrice = selectedSeats.length * SEAT_PRICE;
 
   useEffect(() => {
     const fetchData = async () => {
@@ -24,9 +28,16 @@ export default function BookingPage() {
           return;
         }
 
+        // Get seats
         const seatsRes = await seatAPI.getSeatMap(showtimeId);
-        const seatsData = Array.isArray(seatsRes.data) ? seatsRes.data : [];
+        const seatsData = seatsRes.data?.data?.seats || [];
         setSeats(seatsData);
+
+        // Get movie if not passed in state
+        if (!movie && showtime?.movieId) {
+          const movieRes = await movieAPI.getMovieById(showtime.movieId);
+          setMovieData(movieRes.data);
+        }
       } catch (error) {
         console.error('Error fetching data:', error);
       } finally {
@@ -35,7 +46,7 @@ export default function BookingPage() {
     };
 
     fetchData();
-  }, [showtimeId, navigate]);
+  }, [showtimeId, navigate, movie, showtime]);
 
   const handleSeatToggle = (seatId) => {
     setSelectedSeats((prev) => {
@@ -47,27 +58,32 @@ export default function BookingPage() {
     });
   };
 
-  const handleConfirmBooking = async () => {
-    try {
-      const user = JSON.parse(localStorage.getItem('user'));
-      const bookingData = {
-        userId: user.id,
-        showtimeId: showtimeId,
-        seatIds: selectedSeats,
-        totalPrice: totalPrice,
-      };
-
-      await bookingAPI.createBooking(bookingData);
-      alert('Đặt vé thành công!');
-      navigate('/');
-    } catch (error) {
-      console.error('Error booking seats:', error);
-      alert('Lỗi khi đặt vé');
-    }
+  const handleProceedToConfirmation = () => {
+    navigate('/booking-confirmation', {
+      state: {
+        bookingData: {
+          showtimeId,
+          selectedSeats,
+          seats,
+          totalPrice,
+          movie: movieData,
+          showtime,
+          date: selectedDate,
+          time: showtime?.time
+        }
+      }
+    });
   };
 
   const formatPrice = (price) => {
     return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(price);
+  };
+
+  const getSelectedSeatNumbers = () => {
+    return selectedSeats.map(seatId => {
+      const seat = seats.find(s => s.id === seatId);
+      return seat?.seat_number || seatId;
+    });
   };
 
   if (loading) {
@@ -79,7 +95,7 @@ export default function BookingPage() {
   }
 
   return (
-    <div className="bg-surface min-h-screen py-24">
+    <div className="bg-surface min-h-screen py-20">
       <div className="container mx-auto px-6">
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-8">
@@ -105,7 +121,7 @@ export default function BookingPage() {
               </div>
               <div>
                 <p className="text-[10px] font-bold text-white/20 uppercase tracking-widest">Suất Chiếu</p>
-                <p className="text-white font-bold text-sm">20:30 • 12.06.2024</p>
+                <p className="text-white font-bold text-sm">{showtime?.time} • {selectedDate}</p>
               </div>
             </div>
             <div className="w-px h-10 bg-white/5" />
@@ -115,7 +131,7 @@ export default function BookingPage() {
               </div>
               <div>
                 <p className="text-[10px] font-bold text-white/20 uppercase tracking-widest">Rạp</p>
-                <p className="text-white font-bold text-sm">RAP 01</p>
+                <p className="text-white font-bold text-sm">{showtime?.roomName}</p>
               </div>
             </div>
           </div>
@@ -145,8 +161,8 @@ export default function BookingPage() {
                     <p className="text-[10px] font-bold text-white/20 uppercase tracking-widest mb-1">Ghế đã chọn</p>
                     <div className="flex flex-wrap gap-2">
                       {selectedSeats.length > 0 ? (
-                        selectedSeats.map(id => (
-                          <span key={id} className="text-white font-mono font-bold text-lg">{id}</span>
+                        getSelectedSeatNumbers().map(seatNum => (
+                          <span key={seatNum} className="text-white font-mono font-bold text-lg">{seatNum}</span>
                         ))
                       ) : (
                         <span className="text-white/20 font-medium italic">Chưa chọn ghế</span>
@@ -176,16 +192,16 @@ export default function BookingPage() {
 
               <div className="space-y-4">
                 <button
-                  onClick={handleConfirmBooking}
+                  onClick={handleProceedToConfirmation}
                   disabled={selectedSeats.length === 0}
                   className={`w-full py-5 rounded-2xl font-bold transition-all shadow-xl flex items-center justify-center gap-3 active:scale-95 ${
                     selectedSeats.length > 0
                       ? 'bg-brand text-white shadow-brand/20 hover:bg-brand-dark'
-                      : 'bg-white/5 text-white/10 border border-white/5 cursor-not-allowed shadow-none'
+                      : 'bg-white/5 text-white/20 border border-white/5 cursor-not-allowed shadow-none'
                   }`}
                 >
                   <Ticket size={24} weight="fill" />
-                  XÁC NHẬN ĐẶT VÉ
+                  Tiến Hành Xác Nhận
                 </button>
                 
                 <div className="flex items-center gap-2 justify-center text-[10px] font-bold text-white/20 uppercase tracking-[0.1em]">
@@ -196,15 +212,19 @@ export default function BookingPage() {
             </div>
 
             {/* Movie Preview Card */}
-            <div className="mt-8 p-6 rounded-[2.5rem] border border-white/5 bg-white/5 flex items-center gap-6">
-              <div className="w-20 h-28 rounded-2xl overflow-hidden shrink-0">
-                <img src="/src/assets/img/Deadpool & Wolverine.jpg" className="w-full h-full object-cover" alt="Movie" />
+            {movieData && (
+              <div className="mt-8 p-6 rounded-[2.5rem] border border-white/5 bg-white/5 flex items-center gap-6">
+                {movieData.thumbnail && (
+                  <div className="w-20 h-28 rounded-2xl overflow-hidden shrink-0">
+                    <img src={`http://localhost:3000/${movieData.thumbnail}`} className="w-full h-full object-cover" alt={movieData.title} />
+                  </div>
+                )}
+                <div>
+                  <p className="text-[10px] font-bold text-white/20 uppercase tracking-widest mb-1">Phim đang đặt</p>
+                  <h3 className="text-white font-bold line-clamp-2 leading-tight">{movieData.title}</h3>
+                </div>
               </div>
-              <div>
-                <p className="text-[10px] font-bold text-white/20 uppercase tracking-widest mb-1">Phim đang đặt</p>
-                <h3 className="text-white font-bold line-clamp-2 leading-tight">Deadpool & Wolverine</h3>
-              </div>
-            </div>
+            )}
           </div>
         </div>
       </div>

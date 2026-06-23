@@ -49,6 +49,7 @@ export const seatAPI = {
 // Booking API
 export const bookingAPI = {
   createBooking: (bookingData) => api.post('/bookings', bookingData),
+  getMyBookings: () => api.get('/bookings/my'),
 };
 
 // Room API

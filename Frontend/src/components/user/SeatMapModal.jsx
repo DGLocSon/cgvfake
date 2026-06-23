@@ -1,16 +1,27 @@
 import { motion } from 'motion/react';
 import { Check, Info } from '@phosphor-icons/react';
 
-export default function SeatMapModal({ seats, selectedSeats, onSeatToggle }) {
-  const rows = 10;
-  const cols = 15;
-  const seatGrid = Array.from({ length: rows }, (_, i) => 
-    Array.from({ length: cols }, (_, j) => ({
-      id: `${String.fromCharCode(65 + i)}${j + 1}`,
-      row: i,
-      col: j,
-    }))
-  );
+export default function SeatMapModal({ seats = [], selectedSeats = [], onSeatToggle }) {
+  // Group seats by row (assuming seat_number like A1, A2, B1, etc.)
+  const groupedSeats = seats.reduce((acc, seat) => {
+    const rowMatch = seat.seat_number.match(/^([A-Z])/);
+    const row = rowMatch ? rowMatch[1] : 'A';
+    if (!acc[row]) {
+      acc[row] = [];
+    }
+    acc[row].push(seat);
+    return acc;
+  }, {});
+
+  // Sort rows and seats in each row
+  const sortedRows = Object.keys(groupedSeats).sort();
+  sortedRows.forEach(row => {
+    groupedSeats[row].sort((a, b) => {
+      const numA = parseInt(a.seat_number.match(/\d+/)?.[0] || 0);
+      const numB = parseInt(b.seat_number.match(/\d+/)?.[0] || 0);
+      return numA - numB;
+    });
+  });
 
   const getSeatStatus = (seatId) => {
     if (selectedSeats.includes(seatId)) return 'selected';
@@ -26,6 +37,15 @@ export default function SeatMapModal({ seats, selectedSeats, onSeatToggle }) {
       return 'bg-white/5 text-white/10 border-white/5 cursor-not-allowed';
     return 'bg-white/10 text-white/40 border-white/10 hover:border-brand hover:text-brand cursor-pointer';
   };
+
+  if (sortedRows.length === 0) {
+    return (
+      <div className="bg-surface-elevated/50 border border-white/5 rounded-[3rem] p-10 lg:p-16 text-center">
+        <Info size={48} weight="duotone" className="mx-auto text-white/20 mb-4" />
+        <p className="text-white/40 font-medium">Đang tải sơ đồ ghế...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="bg-surface-elevated/50 border border-white/5 rounded-[3rem] p-10 lg:p-16">
@@ -44,18 +64,18 @@ export default function SeatMapModal({ seats, selectedSeats, onSeatToggle }) {
 
       {/* Seat Grid */}
       <div className="flex flex-col items-center gap-4 mb-16 overflow-x-auto pb-4">
-        {seatGrid.map((row, rowIdx) => (
-          <div key={rowIdx} className="flex gap-4 items-center min-w-max">
+        {sortedRows.map((row) => (
+          <div key={row} className="flex gap-4 items-center min-w-max">
             {/* Row Label */}
             <div className="w-10 text-right">
               <span className="text-white/20 text-xs font-bold font-mono">
-                {String.fromCharCode(65 + rowIdx)}
+                {row}
               </span>
             </div>
 
             {/* Seats */}
             <div className="flex gap-3">
-              {row.map((seat) => {
+              {groupedSeats[row].map((seat) => {
                 const status = getSeatStatus(seat.id);
                 return (
                   <motion.button
@@ -69,7 +89,7 @@ export default function SeatMapModal({ seats, selectedSeats, onSeatToggle }) {
                     {status === 'selected' ? (
                       <Check size={16} weight="bold" />
                     ) : (
-                      seat.id
+                      seat.seat_number
                     )}
                   </motion.button>
                 );
@@ -79,7 +99,7 @@ export default function SeatMapModal({ seats, selectedSeats, onSeatToggle }) {
             {/* Row Label Right */}
             <div className="w-10 text-left">
               <span className="text-white/20 text-xs font-bold font-mono">
-                {String.fromCharCode(65 + rowIdx)}
+                {row}
               </span>
             </div>
           </div>
@@ -104,7 +124,7 @@ export default function SeatMapModal({ seats, selectedSeats, onSeatToggle }) {
 
       <div className="mt-8 flex items-center justify-center gap-2 text-white/20">
         <Info size={16} weight="bold" />
-        <p className="text-[10px] font-bold uppercase tracking-widest">Nhấp vào ghế để chọn hoặc hủy chọn</p>
+        <p className="text-[10px] font-bold uppercase tracking-[0.1em]">Nhấp vào ghế để chọn hoặc hủy chọn</p>
       </div>
     </div>
   );
